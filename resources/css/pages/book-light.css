@@ -20,7 +20,7 @@
       border-color: rgba(255,255,255,.65) !important;
       box-shadow: 0 10px 32px rgba(15,40,24,.10);
     }
-    .logo-mark { border-color: rgba(216,152,85,.42) !important; background: rgba(216,152,85,.06) !important; }
+    .logo-mark { border: none !important; background: none !important; border-radius: 0 !important; }
     .logo-word { color: var(--ink-deep) !important; }
     .nav-back {
       background: rgba(16,40,26,.04) !important;
@@ -153,7 +153,12 @@
     .apt-price-night b { color: var(--ink-deep) !important; }
     .apt-price-nights { color: rgba(16,40,26,.58) !important; }
     .apt-price-empty { color: rgba(16,40,26,.60) !important; }
-    .apt-row.selected { box-shadow: 0 0 0 3px var(--apt-color), 0 12px 36px rgba(15,40,24,.14) !important; }
+    .apt-row.selected {
+      background:
+        radial-gradient(ellipse at 100% 50%, var(--apt-tint, rgba(43,183,214,.12)) 0%, transparent 60%),
+        rgba(255,255,255,.95) !important;
+      box-shadow: 0 0 0 3px var(--apt-color), 0 12px 36px rgba(15,40,24,.14) !important;
+    }
 
     /* sticky bar */
     .stickybar {

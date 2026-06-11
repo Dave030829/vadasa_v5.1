@@ -9,3 +9,59 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 }
+
+@view-transition {
+    navigation: auto;
+}
+
+/* ── PAGE TRANSITIONS ──────────────────────────────────────────
+   "Cinematic Breathe" — old page exhales upward into blur,
+   a beat of dark canvas, then the new page inhales into focus.
+   Total feel: ~900ms, matching the luxury/cinematic brand.
+   ────────────────────────────────────────────────────────────── */
+
+::view-transition-group(root) {
+    animation: none;
+}
+
+::view-transition-old(root) {
+    animation: vt-exhale 460ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: vt-inhale 580ms cubic-bezier(0, 0, 0.18, 1) 300ms both;
+}
+
+@keyframes vt-exhale {
+    from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0px);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.962) translateY(-20px);
+        filter: blur(12px);
+    }
+}
+
+@keyframes vt-inhale {
+    from {
+        opacity: 0;
+        transform: scale(1.012) translateY(10px);
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0px);
+    }
+}
+
+/* Respect user motion preference */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+    }
+}

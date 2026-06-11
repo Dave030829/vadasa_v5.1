@@ -44,7 +44,7 @@
       border: 1px solid var(--hl); border-radius: 20px;
     }
     .logo { display: flex; align-items: center; gap: 11px; cursor: pointer; }
-    .logo-mark { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(210,168,93,.42); display: flex; align-items: center; justify-content: center; background: rgba(210,168,93,.05); flex-shrink: 0; overflow: hidden; }
+    .logo-mark { width: 36px; height: 36px; border: none; background: none; border-radius: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .logo-word { font-family: var(--fd); font-size: 19px; font-weight: 500; color: var(--ink); letter-spacing: .04em; }
     .nav-back { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; background: rgba(255,255,255,.04); border: 1px solid var(--hl); border-radius: 9999px; font-size: 12.5px; font-weight: 500; color: var(--body); cursor: pointer; transition: background .15s; }
     .nav-back:hover { background: rgba(255,255,255,.10); color: var(--ink); }
@@ -65,7 +65,7 @@
     .theme-icon.theme-moon { opacity: 0; transform: rotate(-90deg) scale(.4); }
 
     /* ─── STEPS ─── */
-    .steps-wrap { width: 100%; margin: 36px auto 24px; padding: 0 56px; }
+    .steps-wrap { width: 100%; margin: 52px auto 24px; padding: 0 56px; }
     .steps { display: flex; align-items: center; gap: 14px; width: max-content; margin: 0 auto; }
     .step {
       display: flex; align-items: center; gap: 10px;
@@ -251,7 +251,7 @@
     .apt-row {
       position: relative;
       display: grid; grid-template-columns: 260px 1fr auto; gap: 28px; align-items: center;
-      background: rgba(10,29,18,0.50); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(10,29,18,0.50);
       border: 2px solid var(--hl); border-radius: 22px; padding: 18px; overflow: hidden;
       cursor: pointer; transition: border-color .25s, background .25s, box-shadow .25s;
     }
@@ -298,6 +298,7 @@
       border: 1px solid var(--apt-feat-border, rgba(93,170,214,.18));
       font-size: 10.5px; color: var(--body); font-weight: 500;
     }
+    .apt-price-wrap { display: flex; align-items: center; gap: 14px; }
     .apt-price-block { text-align: right; padding-right: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
     .apt-price-night { font-size: 12px; color: var(--muted); }
     .apt-price-night b { color: var(--ink); font-weight: 600; }
@@ -349,7 +350,8 @@
       .cal-months { grid-template-columns: 1fr; gap: 28px; }
       .steps-wrap, .page-head, .main-grid, .apt-sec { padding: 0 28px; }
       .apt-row { grid-template-columns: 200px 1fr; }
-      .apt-price-block { grid-column: 2; align-items: flex-start; text-align: left; padding-right: 0; }
+      .apt-price-wrap { grid-column: 2; justify-content: flex-start; }
+      .apt-price-block { align-items: flex-start; text-align: left; padding-right: 0; }
     }
     @media (max-width: 700px) {
       .nav-wrap { padding: 12px 18px; }
@@ -358,6 +360,7 @@
       .card, .sm-card { padding: 22px; }
       .apt-row { grid-template-columns: 1fr; gap: 0; padding: 14px; }
       .apt-thumb { margin: -14px -14px 16px -14px; border-radius: 14px 14px 0 0; min-height: 180px; align-self: auto; }
+      .apt-price-wrap { grid-column: 1; padding: 8px 0 4px; }
       .step-bar { display: none; }
       .stickybar { padding: 10px 16px; }
       .stickybar-inner { padding: 10px 14px; gap: 12px; }

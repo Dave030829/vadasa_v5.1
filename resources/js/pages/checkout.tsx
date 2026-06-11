@@ -2,10 +2,12 @@ import { Head, router, usePage } from '@inertiajs/react';
 import React, { useEffect, useRef, useState } from 'react';
 import '../../css/pages/checkout.css';
 import lightThemeCss from '../../css/pages/checkout-light.css?raw';
+import '../../css/app.css';
 
 /* ── Translations ── */
 const TRANSLATIONS = {
     en: {
+        pageTitle: 'Complete your booking — Vadása Villa',
         nav: { back: 'Back to dates', secure: 'Encrypted & secure' },
         steps: ['Dates & apartment', 'Guest details', 'Payment'],
         head: {
@@ -83,6 +85,7 @@ const TRANSLATIONS = {
         locale: 'en-GB',
     },
     hu: {
+        pageTitle: 'Foglalás befejezése — Vadása Villa',
         nav: { back: 'Vissza a dátumokhoz', secure: 'Titkosított & biztonságos' },
         steps: ['Dátumok és apartman', 'Vendég adatok', 'Fizetés'],
         head: {
@@ -160,6 +163,7 @@ const TRANSLATIONS = {
         locale: 'hu-HU',
     },
     de: {
+        pageTitle: 'Buchung abschließen — Vadása Villa',
         nav: { back: 'Zurück zu den Terminen', secure: 'Verschlüsselt & sicher' },
         steps: ['Termine & Apartment', 'Gästeinformationen', 'Zahlung'],
         head: {
@@ -266,7 +270,8 @@ function nights(ci: Date, co: Date) {
 }
 
 export default function Checkout() {
-    const { props } = usePage<{ apartments: { id: number; price_per_night: number }[] }>();
+    const { props } = usePage<{ apartments: { id: number; name: string; name_en: string; name_de: string; price_per_night: number }[]; paymentMethods: string[] }>();
+    const enabledMethods = props.paymentMethods ?? ['bank_transfer'];
     const [isLight, setIsLight] = useState(true);
     const lightStyleRef = useRef<HTMLStyleElement | null>(null);
     const [lang, setLang] = useState<Lang>('hu');
@@ -294,7 +299,8 @@ export default function Checkout() {
     const [notes, setNotes] = useState('');
 
     /* ── Payment ── */
-    const [payMethod, setPayMethod] = useState<'card' | 'bank' | 'paypal'>('card');
+    const defaultPayMethod = enabledMethods.includes('bank_transfer') ? 'bank' : 'card';
+    const [payMethod, setPayMethod] = useState<'card' | 'bank'>(defaultPayMethod);
     const [ccName, setCcName] = useState('');
     const [ccNum, setCcNum] = useState('');
     const [ccExp, setCcExp] = useState('');
@@ -348,17 +354,17 @@ export default function Checkout() {
 
     const t = TRANSLATIONS[lang];
     const aptText = t.aptData[aptId - 1] ?? t.aptData[0];
+    const dbApt = props.apartments?.find(a => a.id === aptId);
+    const aptName = dbApt ? (lang === 'de' ? dbApt.name_de : lang === 'en' ? dbApt.name_en : dbApt.name) : aptText.name;
 
     /* ── Totals ── */
     const subtotal = numNights * apt.price;
-    const cleaningFee = 65;
-    const tourismTax = 2 * guestCount * numNights;
     const promoDiscount = promoApplied
         ? promoApplied.type === 'pct'
             ? Math.round(subtotal * promoApplied.value / 100)
             : promoApplied.value
         : 0;
-    const grandTotal = subtotal + cleaningFee + tourismTax - promoDiscount;
+    const grandTotal = Math.max(0, subtotal - promoDiscount);
 
     function applyPromo() {
         const code = promoInput.trim().toUpperCase();
@@ -413,7 +419,7 @@ export default function Checkout() {
 
     return (
         <>
-            <Head title="Complete your booking — Vadása Villa" />
+            <Head title={t.pageTitle} />
 
             <div className="ambient" />
             <div className="page">
@@ -545,9 +551,9 @@ export default function Checkout() {
 
                             <div className="pay-methods">
                                 {([
-                                    { key: 'card' as const, data: t.pay.card, logos: <><span className="badge visa">VISA</span><span className="badge mc" /></> },
-                                    { key: 'bank' as const, data: t.pay.bank, logos: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="5 6 12 3 19 6"/><line x1="4" y1="10" x2="4" y2="21"/><line x1="20" y1="10" x2="20" y2="21"/><line x1="8" y1="14" x2="8" y2="17"/><line x1="12" y1="14" x2="12" y2="17"/><line x1="16" y1="14" x2="16" y2="17"/></svg> },
-                                ]).map((pm) => (
+                                    { key: 'card' as const, dbKey: 'card', data: t.pay.card, logos: <><span className="badge visa">VISA</span><span className="badge mc" /></> },
+                                    { key: 'bank' as const, dbKey: 'bank_transfer', data: t.pay.bank, logos: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="5 6 12 3 19 6"/><line x1="4" y1="10" x2="4" y2="21"/><line x1="20" y1="10" x2="20" y2="21"/><line x1="8" y1="14" x2="8" y2="17"/><line x1="12" y1="14" x2="12" y2="17"/><line x1="16" y1="14" x2="16" y2="17"/></svg> },
+                                ]).filter((pm) => enabledMethods.includes(pm.dbKey)).map((pm) => (
                                     <div key={pm.key} className={`pay-method${payMethod === pm.key ? ' active' : ''}`} onClick={() => setPayMethod(pm.key)}>
                                         <div className="pay-method-radio" />
                                         <div className="pay-method-info">
@@ -626,11 +632,11 @@ export default function Checkout() {
                     <aside className="summary">
                         <div className="sm-card">
                             <div className="sm-cover" id="sm-cover" style={{ '--apt-tint': apt.tint, '--apt-color': apt.color } as React.CSSProperties}>
+                                <img src={`/assets/ap${aptId}/main_image_ap${aptId}.webp`} alt={aptName} loading="lazy" />
                                 <span className="sm-cover-tag">{t.sm.aptLabel(aptId)}</span>
-                                <span className="sm-cover-num">0{aptId}</span>
                             </div>
                             <div className="sm-body">
-                                <span className="sm-name">{aptText.name}</span>
+                                <span className="sm-name">{aptName}</span>
                                 <span className="sm-tag">{aptText.tag}</span>
 
                                 <div className="sm-divider" />
@@ -656,15 +662,7 @@ export default function Checkout() {
                                             {t.sm.nights(numNights, apt.price)}
                                             <span className="sublbl">{t.sm.guests(guestCount)}{numInfants > 0 ? t.sm.infants(numInfants) : ''}</span>
                                         </span>
-                                        <span className="val">€{subtotal}</span>
-                                    </div>
-                                    <div className="sm-line">
-                                        <span className="lbl">{t.sm.cleaning}<span className="sublbl">{t.sm.cleaningSub}</span></span>
-                                        <span className="val">€{cleaningFee}</span>
-                                    </div>
-                                    <div className="sm-line">
-                                        <span className="lbl">{t.sm.tax}<span className="sublbl">{t.sm.taxSub}</span></span>
-                                        <span className="val">€{tourismTax}</span>
+                                        <span className="val">{subtotal.toLocaleString('hu-HU')} Ft</span>
                                     </div>
                                     {promoApplied && (
                                         <div className="sm-line">

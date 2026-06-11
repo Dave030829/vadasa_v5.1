@@ -5,13 +5,13 @@ import admin from '@/routes/admin';
 export default function Login() {
     return (
         <>
-            <Head title="Admin Login" />
+            <Head title="Bejelentkezés – Vadása Admin" />
 
             <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
                 <div className="w-full max-w-sm">
                     <div className="mb-8 text-center">
                         <h1 className="text-2xl font-semibold text-white tracking-tight">Vadása Admin</h1>
-                        <p className="mt-1 text-sm text-gray-400">Sign in to manage the villa</p>
+                        <p className="mt-1 text-sm text-gray-400">Jelentkezz be a villa kezeléséhez</p>
                     </div>
 
                     <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8">
@@ -20,7 +20,7 @@ export default function Login() {
                                 <>
                                     <div>
                                         <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1.5">
-                                            Email
+                                            E-mail cím
                                         </label>
                                         <input
                                             id="email"
@@ -38,7 +38,7 @@ export default function Login() {
 
                                     <div>
                                         <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1.5">
-                                            Password
+                                            Jelszó
                                         </label>
                                         <input
                                             id="password"
@@ -58,7 +58,7 @@ export default function Login() {
                                         disabled={processing}
                                         className="w-full rounded-lg bg-white text-gray-950 text-sm font-semibold py-2.5 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
                                     >
-                                        {processing ? 'Signing in…' : 'Sign in'}
+                                        {processing ? 'Bejelentkezés…' : 'Bejelentkezés'}
                                     </button>
                                 </>
                             )}

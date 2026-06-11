@@ -3,6 +3,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { useEffect, useRef, useState } from 'react';
 import '../../css/pages/welcome.css';
+import '../../css/app.css';
 import lightThemeCss from '../../css/pages/welcome-light.css?raw';
 
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
@@ -23,10 +24,48 @@ const APT_COLORS = [
     { color: '#A3B65A', tint: 'rgba(163,182,90,.20)',  featBg: 'rgba(163,182,90,.07)', featBorder: 'rgba(163,182,90,.20)' },
     { color: '#D2A85D', tint: 'rgba(210,168,93,.18)',  featBg: 'rgba(210,168,93,.08)', featBorder: 'rgba(210,168,93,.22)' },
 ];
-type SharedApartment = { id: number; price_per_night: number };
+
+const APT_IMAGES = [
+    [
+        '/assets/ap1/main_image_ap1.webp',
+        '/assets/ap1/IMG_6986.webp',
+        '/assets/ap1/IMG_6996.webp',
+        '/assets/ap1/IMG_6998.webp',
+        '/assets/ap1/IMG_7005.webp',
+        '/assets/ap1/IMG_7007.webp',
+        '/assets/ap1/IMG_7010.webp',
+        '/assets/ap1/IMG_7023.webp',
+        '/assets/ap1/IMG_7039.webp',
+        '/assets/ap1/IMG_7191.webp',
+    ],
+    [
+        '/assets/ap2/main_image_ap2.webp',
+        '/assets/ap2/IMG_6955.webp',
+        '/assets/ap2/IMG_6959.webp',
+        '/assets/ap2/IMG_6961.webp',
+        '/assets/ap2/IMG_6965.webp',
+        '/assets/ap2/IMG_6968.webp',
+        '/assets/ap2/IMG_6972.webp',
+        '/assets/ap2/IMG_6975.webp',
+        '/assets/ap2/IMG_7188.webp',
+    ],
+    [
+        '/assets/ap3/main_image_ap3.webp',
+        '/assets/ap3/IMG_7063.webp',
+        '/assets/ap3/IMG_7064.webp',
+        '/assets/ap3/IMG_7067.webp',
+        '/assets/ap3/IMG_7071.webp',
+        '/assets/ap3/IMG_7075.webp',
+        '/assets/ap3/IMG_7080.webp',
+        '/assets/ap3/IMG_7087.webp',
+        '/assets/ap3/IMG_7099.webp',
+    ],
+];
+type SharedApartment = { id: number; name: string; name_en: string; name_de: string; price_per_night: number };
 
 const T = {
     en: {
+        pageTitle: 'Vadása Villa — Private Forest Retreat',
         sideLabels: ['Explore', 'Apartment 1', 'Apartment 2', 'Apartment 3'],
         months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
         wds: ['Mo','Tu','We','Th','Fr','Sa','Su'],
@@ -104,6 +143,7 @@ const T = {
         },
     },
     hu: {
+        pageTitle: 'Vadása Villa — Privát Erdei Menedék',
         sideLabels: ['Fedezd fel','1. Apartman','2. Apartman','3. Apartman'],
         months: ['Január','Február','Március','Április','Május','Június','Július','Augusztus','Szeptember','Október','November','December'],
         wds: ['H','K','Sz','Cs','P','Szo','V'],
@@ -181,6 +221,7 @@ const T = {
         },
     },
     de: {
+        pageTitle: 'Vadása Villa — Privates Waldrefugium',
         sideLabels: ['Erkunden','Apartment 1','Apartment 2','Apartment 3'],
         months: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
         wds: ['Mo','Di','Mi','Do','Fr','Sa','So'],
@@ -278,7 +319,17 @@ function nightsBetween(a: Date, b: Date) { return Math.round(Math.abs(b.getTime(
 
 export default function Welcome() {
     const { props } = usePage<{ apartments: SharedApartment[] }>();
-    const aptPrices = props.apartments?.map(a => a.price_per_night) ?? [199, 189, 249];
+    const dbApts = props.apartments ?? [];
+    const aptPrices = dbApts.length ? dbApts.map(a => a.price_per_night) : [199, 189, 249];
+    const getAptName = (idx: number, fallback: string): string => {
+        const db = dbApts[idx];
+        if (!db) return fallback;
+        if (lang === 'de') return db.name_de;
+        if (lang === 'en') return db.name_en;
+        return db.name;
+    };
+    const [carouselIdx, setCarouselIdx] = useState<number[]>([0, 0, 0]);
+    const [modal, setModal] = useState<{ aptIdx: number; imgIdx: number } | null>(null);
 
     const [isLight, setIsLight] = useState(true);
     const lightStyleRef = useRef<HTMLStyleElement|null>(null);
@@ -407,13 +458,15 @@ export default function Welcome() {
             const op=clamp(opacity,0,1);
             el.style.transform=`translateY(-50%) translateX(${x}%)`;
             el.style.opacity=String(op);
-            el.style.pointerEvents=op>0.2?'':'none';
+            el.style.pointerEvents=op>0.2?'auto':'none';
         }
 
+        const isTouchViewport = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
         const lenis = new Lenis({
             lerp: 0.08,
             smoothWheel: true,
-            touchMultiplier: 2,
+            touchMultiplier: isTouchViewport ? 1.1 : 2,
+            syncTouch: isTouchViewport,
         });
 
         // Spring-smoothed display state — each runs every RAF frame toward its target
@@ -455,7 +508,7 @@ export default function Welcome() {
 
             // Apply smoothed values
             if (heroPanelRef.current) { heroPanelRef.current.style.transform=`translateX(${dHeroX}%)`; heroPanelRef.current.style.opacity=String(clamp(dHeroO,0,1)); }
-            if (bookWrapRef.current) { bookWrapRef.current.style.opacity=String(clamp(dBookO,0,1)); bookWrapRef.current.style.transform=`translateX(-50%) translateY(${dBookY}px)`; bookWrapRef.current.style.pointerEvents=dBookO<0.3?'none':''; }
+            if (bookWrapRef.current) { bookWrapRef.current.style.opacity=String(clamp(dBookO,0,1)); bookWrapRef.current.style.transform=`translateX(-50%) translateY(${dBookY}px)`; bookWrapRef.current.style.pointerEvents=dBookO<0.04?'none':'auto'; }
             if (ovHeroRef.current) ovHeroRef.current.style.opacity=String(clamp(dOvHero,0,1));
             if (ovAptRef.current) ovAptRef.current.style.opacity=String(clamp(dOvApt,0,1));
             animApt(apt1Ref.current, d1x, d1o);
@@ -514,6 +567,22 @@ export default function Welcome() {
         document.addEventListener('keydown', handler);
         return () => document.removeEventListener('keydown', handler);
     }, []);
+
+    useEffect(() => {
+        if (!modal) return;
+        const imgs = APT_IMAGES[modal.aptIdx];
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') { setModal(null); }
+            if (e.key === 'ArrowLeft') { setModal(m => m ? { ...m, imgIdx: (m.imgIdx - 1 + imgs.length) % imgs.length } : null); }
+            if (e.key === 'ArrowRight') { setModal(m => m ? { ...m, imgIdx: (m.imgIdx + 1) % imgs.length } : null); }
+        };
+        document.addEventListener('keydown', onKey);
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            document.body.style.overflow = '';
+        };
+    }, [modal]);
 
     const MAX_GUESTS=12;
     function adj(type:'a'|'c'|'i', d: number) {
@@ -650,13 +719,13 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Vadása Villa — Private Forest Retreat" />
+            <Head title={t.pageTitle} />
 
             <div className="nav-wrap">
                 <nav id="main-nav" ref={mainNavRef}>
                     <a href="/" className="logo">
                         <div className="logo-mark">
-                            <img src="/favicon.svg" alt="Vadása Villa" style={{width:'100%',height:'100%'}} />
+                            <img className="logo-icon nav-logo-icon" src="/favicon.svg" alt="Vadása Villa" />
                         </div>
                         <span className="logo-word">Vadása Villa</span>
                     </a>
@@ -745,7 +814,7 @@ export default function Welcome() {
                                     <span className="apt-num">0{idx+1}</span>
                                     <div className="apt-badge">● {sh.available}</div>
                                 </div>
-                                <h2 className="apt-name">{ap.name}</h2>
+                                <h2 className="apt-name">{getAptName(idx, ap.name)}</h2>
                                 <p className="apt-tagline">{ap.tagline}</p>
                                 <div className="apt-sep"/>
                                 <div className="apt-stats">
@@ -867,7 +936,7 @@ export default function Welcome() {
                                 <div className="story-stats reveal reveal-d3">
                                     <div className="story-stat"><span className="story-stat-val">3 <span className="unit">apt</span></span><span className="story-stat-lbl">{t.story.statLabels[0]}</span></div>
                                     <div className="story-stat"><span className="story-stat-val">14</span><span className="story-stat-lbl">{t.story.statLabels[1]}</span></div>
-                                    <div className="story-stat"><span className="story-stat-val">2.4 <span className="unit">ha</span></span><span className="story-stat-lbl">{t.story.statLabels[2]}</span></div>
+                                    <div className="story-stat"><span className="story-stat-val">2.4 <span className="unit">m²</span></span><span className="story-stat-lbl">{t.story.statLabels[2]}</span></div>
                                 </div>
                             </div>
                         </div>
@@ -891,47 +960,74 @@ export default function Welcome() {
                             </div>
                         </div>
 
-                        <div className="apt-grid">
-                            {t.aptData.map((apt,idx)=>{
-                                const vc=APT_COLORS[idx];
-                                const beds=[2,2,2][idx];
-                                const sizes=[72,48,79][idx];
-                                const gsts=[4,4,6][idx];
-                                return (
-                                    <article key={idx} className={`apt-card reveal${idx>0?` reveal-d${idx}`:''}`}
-                                        style={{'--apt-color':vc.color,'--apt-tint':vc.tint,'--apt-feat-bg':vc.featBg,'--apt-feat-border':vc.featBorder} as React.CSSProperties}>
-                                        <div className="apt-card-img">
-                                            <span className="apt-card-tag">0{idx+1} · {t.aptsSection.cardAvailable}</span>
-                                            <button className="apt-card-save" aria-label="Save apartment">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(245,240,230,0.78)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        <div className="apt-showcase">
+                            {t.aptData.map((apt, idx) => {
+                                const vc = APT_COLORS[idx];
+                                const beds = [2, 2, 2][idx];
+                                const sizes = [72, 48, 79][idx];
+                                const gsts = [4, 4, 6][idx];
+                                const imgs = APT_IMAGES[idx];
+                                const curImg = carouselIdx[idx];
+                                const isReverse = idx === 1;
+
+                                const carousel = (
+                                    <div className="apt-carousel" key="carousel" style={{'--apt-color': vc.color, '--apt-tint': vc.tint} as React.CSSProperties}>
+                                        <div className="apt-carousel-stage" onClick={() => setModal({ aptIdx: idx, imgIdx: curImg })}>
+                                            {imgs.map((src, i) => (
+                                                <img key={src} src={src} alt={`${getAptName(idx, apt.name)} — ${i + 1}`}
+                                                    className={`apt-carousel-img${i === curImg ? ' active' : ''}`}
+                                                    loading={i === 0 ? 'eager' : 'lazy'} />
+                                            ))}
+                                            <button className="apt-carousel-arrow prev"
+                                                onClick={e => { e.stopPropagation(); setCarouselIdx(c => c.map((v, ai) => ai === idx ? (v - 1 + imgs.length) % imgs.length : v)); }}
+                                                aria-label="Previous image">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                                             </button>
-                                            <img src={`/assets/ap${idx+1}/main_image_ap${idx+1}.webp`} alt={apt.name} loading="lazy" />
+                                            <button className="apt-carousel-arrow next"
+                                                onClick={e => { e.stopPropagation(); setCarouselIdx(c => c.map((v, ai) => ai === idx ? (v + 1) % imgs.length : v)); }}
+                                                aria-label="Next image">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+                                            </button>
+                                            <div className="apt-carousel-counter">{curImg + 1} / {imgs.length}</div>
                                         </div>
-                                        <div className="apt-card-body">
-                                            <div className="apt-card-head">
-                                                <div>
-                                                    <h3 className="apt-card-name">{apt.name}</h3>
-                                                    <p className="apt-card-tagline">{apt.tagline}</p>
-                                                </div>
-                                                <span className="apt-card-tag-num">0{idx+1}</span>
-                                            </div>
-                                            <div className="apt-card-meta">
-                                                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>{gsts} {t.aptsSection.guests}</span>
-                                                <span className="meta-dot"/>
-                                                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 22V10a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12"/><path d="M2 16h20"/><path d="M6 8V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg>{beds} {beds>1?t.aptsSection.bedrooms:t.aptsSection.bedroom}</span>
-                                                <span className="meta-dot"/>
-                                                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>{sizes} m²</span>
-                                            </div>
-                                            <p className="apt-card-desc">{apt.desc}</p>
-                                            <div className="apt-card-feats">{apt.feats.map(f=><span key={f} className="apt-card-feat">{f}</span>)}</div>
-                                            <div className="apt-card-foot">
-                                                <div className="apt-card-price">
-                                                    <span className="apt-card-from">{t.aptsSection.from}</span>
-                                                    <span className="apt-card-val">{aptPrices[idx].toLocaleString('hu-HU')} Ft<span className="unit">{t.aptsSection.perNight}</span></span>
-                                                </div>
-                                                <a className="apt-card-cta" href={`/book?apt=${idx+1}`}>{t.aptsSection.bookNow}</a>
-                                            </div>
+                                        <div className="apt-carousel-dots">
+                                            {imgs.map((_, i) => (
+                                                <button key={i}
+                                                    className={`apt-dot${i === curImg ? ' active' : ''}`}
+                                                    onClick={() => setCarouselIdx(c => c.map((v, ai) => ai === idx ? i : v))}
+                                                    aria-label={`Image ${i + 1}`} />
+                                            ))}
                                         </div>
+                                    </div>
+                                );
+
+                                const info = (
+                                    <div className="apt-info" key="info" style={{'--apt-color': vc.color, '--apt-tint': vc.tint, '--apt-feat-bg': vc.featBg, '--apt-feat-border': vc.featBorder} as React.CSSProperties}>
+                                        <div className="apt-info-num">0{idx + 1}</div>
+                                        <h3 className="apt-info-name">{getAptName(idx, apt.name)}</h3>
+                                        <p className="apt-info-tagline">{apt.tagline}</p>
+                                        <div className="apt-info-meta">
+                                            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>{gsts} {t.aptsSection.guests}</span>
+                                            <span className="meta-dot"/>
+                                            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 22V10a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12"/><path d="M2 16h20"/><path d="M6 8V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg>{beds} {beds > 1 ? t.aptsSection.bedrooms : t.aptsSection.bedroom}</span>
+                                            <span className="meta-dot"/>
+                                            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>{sizes} m²</span>
+                                        </div>
+                                        <p className="apt-info-desc">{apt.desc}</p>
+                                        <div className="apt-card-feats">{apt.feats.map(f => <span key={f} className="apt-card-feat">{f}</span>)}</div>
+                                        <div className="apt-info-foot">
+                                            <div className="apt-info-price">
+                                                <span className="apt-card-from">{t.aptsSection.from}</span>
+                                                <span className="apt-info-val">{aptPrices[idx].toLocaleString('hu-HU')} Ft<span className="unit">{t.aptsSection.perNight}</span></span>
+                                            </div>
+                                            <a className="apt-card-cta" href={`/book?apt=${idx + 1}`}>{t.aptsSection.bookNow}</a>
+                                        </div>
+                                    </div>
+                                );
+
+                                return (
+                                    <article key={idx} className={`apt-row reveal${idx > 0 ? ` reveal-d${idx}` : ''}${isReverse ? ' apt-row--reverse' : ''}`}>
+                                        {isReverse ? [info, carousel] : [carousel, info]}
                                     </article>
                                 );
                             })}
@@ -1071,7 +1167,7 @@ export default function Welcome() {
                             <div className="foot-brand">
                                 <a href="/" className="logo">
                                     <div className="logo-mark">
-                                        <img src="/favicon.svg" alt="Vadása Villa" style={{width:'100%',height:'100%'}} />
+                                        <img className="logo-icon foot-logo-icon" src="/favicon.svg" alt="Vadása Villa" />
                                     </div>
                                     <span className="logo-word">Vadása Villa</span>
                                 </a>
@@ -1120,6 +1216,38 @@ export default function Welcome() {
                     </div>
                 </footer>
             </div>
+
+            {/* Image Lightbox Modal */}
+            {modal !== null && (() => {
+                const imgs = APT_IMAGES[modal.aptIdx];
+                const apt = t.aptData[modal.aptIdx];
+                const cur = modal.imgIdx;
+                const prev = () => setModal(m => m ? { ...m, imgIdx: (m.imgIdx - 1 + imgs.length) % imgs.length } : null);
+                const next = () => setModal(m => m ? { ...m, imgIdx: (m.imgIdx + 1) % imgs.length } : null);
+                return (
+                    <div className="img-modal-overlay" onClick={() => setModal(null)}>
+                        <button className="img-modal-close" onClick={() => setModal(null)} aria-label="Close">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                        <div className="img-modal-frame" onClick={e => e.stopPropagation()}>
+                            <img src={imgs[cur]} alt={`${getAptName(modal.aptIdx, apt.name)} — ${cur + 1}`} />
+                        </div>
+                        <div className="img-modal-nav" onClick={e => e.stopPropagation()}>
+                            <button className="img-modal-arrow prev" onClick={e => { e.stopPropagation(); prev(); }} aria-label="Previous image">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                            </button>
+                            <button className="img-modal-arrow next" onClick={e => { e.stopPropagation(); next(); }} aria-label="Next image">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+                            </button>
+                        </div>
+                        <div className="img-modal-footer" onClick={e => e.stopPropagation()}>
+                            <span className="img-modal-apt">{getAptName(modal.aptIdx, apt.name)}</span>
+                            <span className="img-modal-sep">·</span>
+                            <span className="img-modal-counter">{cur + 1} / {imgs.length}</span>
+                        </div>
+                    </div>
+                );
+            })()}
 
             {/* Date Picker Modal */}
             <div id="dp-overlay" className={dpOpen?'open':''} onClick={(e)=>{if(e.target===e.currentTarget) setDpOpen(false);}}>

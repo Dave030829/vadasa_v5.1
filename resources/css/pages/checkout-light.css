@@ -14,7 +14,7 @@
     }
     html, body { background: var(--sun-cream) !important; color: var(--ink-deep) !important; }
     nav.topbar { background: rgba(255,255,255,.82) !important; border-color: rgba(255,255,255,.65) !important; box-shadow: 0 10px 32px rgba(15,40,24,.10); }
-    .logo-mark { border-color: rgba(216,152,85,.42) !important; background: rgba(216,152,85,.06) !important; }
+    .logo-mark { border: none !important; background: none !important; border-radius: 0 !important; }
     .logo-word { color: var(--ink-deep) !important; }
     .nav-back { background: rgba(16,40,26,.04) !important; border-color: rgba(16,40,26,.10) !important; color: var(--ink-soft) !important; }
     .nav-back:hover { background: rgba(16,40,26,.08) !important; color: var(--ink-deep) !important; }

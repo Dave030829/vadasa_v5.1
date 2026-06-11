@@ -1,11 +1,13 @@
 import { Head, usePage } from '@inertiajs/react';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import '../../css/pages/book.css';
+import '../../css/app.css';
 import lightThemeCss from '../../css/pages/book-light.css?raw';
 
 /* ── Translations ── */
 const TRANSLATIONS = {
     en: {
+        pageTitle: 'Book your stay — Vadása Villa',
         nav: { back: 'Back to villa', secure: 'Secure booking' },
         steps: ['Dates & apartment', 'Guest details', 'Payment'],
         head: {
@@ -66,6 +68,7 @@ const TRANSLATIONS = {
         ],
     },
     hu: {
+        pageTitle: 'Foglald le a tartózkodásod — Vadása Villa',
         nav: { back: 'Vissza a villához', secure: 'Biztonságos foglalás' },
         steps: ['Dátumok és apartman', 'Vendég adatok', 'Fizetés'],
         head: {
@@ -126,6 +129,7 @@ const TRANSLATIONS = {
         ],
     },
     de: {
+        pageTitle: 'Aufenthalt buchen — Vadása Villa',
         nav: { back: 'Zurück zur Villa', secure: 'Sichere Buchung' },
         steps: ['Termine & Apartment', 'Gästeinformationen', 'Zahlung'],
         head: {
@@ -294,7 +298,7 @@ const AptRow = memo(function AptRow({ apt, aptText, isSelected, isAvail, isCapOk
                     {aptText.feats.map((f) => <span key={f} className="apt-info-feat">{f}</span>)}
                 </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div className="apt-price-wrap">
                 <div className="apt-price-block">
                     {!reachable ? (
                         <span className="apt-price-empty">{!isAvail ? ta.notAvail : ta.tooSmall(apt.guests)}</span>
@@ -329,11 +333,20 @@ export default function Book() {
     const initialCo = params.get('checkout') ? fromKey(params.get('checkout')!) : null;
 
     /* ── Apartments ── */
+    type DbApartment = { id: number; name: string; name_en: string; name_de: string; price_per_night: number };
     const { props } = usePage<{
-        apartments: { id: number; price_per_night: number }[];
+        apartments: DbApartment[];
         bookedDates: Record<number, string[]>;
         bookedMarkerDates: Record<number, string[]>;
     }>();
+    const dbApts = props.apartments ?? [];
+    const getAptName = (id: number): string => {
+        const db = dbApts.find(a => a.id === id);
+        if (!db) return '';
+        if (lang === 'de') return db.name_de;
+        if (lang === 'en') return db.name_en;
+        return db.name;
+    };
     const [apts] = useState<Apt[]>(() =>
         APTS_BASE.map((a) => ({
             ...a,
@@ -565,7 +578,7 @@ export default function Book() {
 
     return (
         <>
-            <Head title="Book your stay — Vadása Villa" />
+            <Head title={t.pageTitle} />
 
             <div className="ambient" />
             <div className="page">
@@ -732,7 +745,7 @@ export default function Book() {
                             const isAvail = aptAvailable(apt);
                             const isCapOk = aptCapacityOk(apt);
                             return (
-                                <AptRow key={apt.id} apt={apt} aptText={t.aptData[i]}
+                                <AptRow key={apt.id} apt={apt} aptText={{ ...t.aptData[i], name: getAptName(apt.id) || t.aptData[i].name }}
                                     isSelected={aptId === apt.id && isAvail && isCapOk}
                                     isAvail={isAvail} isCapOk={isCapOk}
                                     numNights={numNights} apts={t.apts} setAptId={setAptId} />
@@ -748,7 +761,7 @@ export default function Book() {
                 <div className="stickybar-inner">
                     <div className="stickybar-text">
                         <span className="stickybar-title">
-                            {selApt ? `${t.aptData[selApt.id - 1].name} · ${t.sticky.night(numNights)}` : ''}
+                            {selApt ? `${getAptName(selApt.id) || t.aptData[selApt.id - 1].name} · ${t.sticky.night(numNights)}` : ''}
                         </span>
                         <span className="stickybar-sub">{stickySubText()}</span>
                     </div>

@@ -2,13 +2,16 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookPageController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', [WelcomeController::class, 'show'])->name('home');
 Route::get('/book', [BookPageController::class, 'show'])->name('book');
-Route::inertia('/checkout', 'checkout')->name('checkout');
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
 Route::post('/checkout', [BookingController::class, 'store'])->name('checkout.store');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
@@ -19,5 +22,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware('admin')->group(function (): void {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::patch('apartments/{apartment}', [DashboardController::class, 'updatePrice'])->name('apartments.updatePrice');
+        Route::patch('apartments/{apartment}/name', [DashboardController::class, 'updateName'])->name('apartments.updateName');
+        Route::patch('settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::delete('bookings/{booking}', [DashboardController::class, 'destroyBooking'])->name('bookings.destroy');
+        Route::post('blocked-periods', [DashboardController::class, 'blockDates'])->name('blocked-periods.store');
+        Route::delete('blocked-periods/{blockedPeriod}', [DashboardController::class, 'unblockDates'])->name('blocked-periods.destroy');
     });
 });

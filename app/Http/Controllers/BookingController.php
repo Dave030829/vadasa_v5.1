@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BookingConfirmation;
 use App\Models\Booking;
 use App\Models\Guest;
+use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+
 class BookingController
 {
     public function store(Request $request): RedirectResponse
@@ -22,7 +27,7 @@ class BookingController
             'checkout_date' => ['required', 'date', 'after:arrival_date'],
             'nights_stay' => ['required', 'integer', 'min:1'],
             'total_price' => ['required', 'integer', 'min:1'],
-            'payment_method' => ['required', 'in:card,bank_transfer'],
+            'payment_method' => ['required', Rule::in(Setting::enabledPaymentMethods())],
         ]);
 
         $guest = Guest::create([
@@ -35,7 +40,7 @@ class BookingController
 
         $confirmationCode = $this->generateConfirmationCode();
 
-        Booking::create([
+        $booking = Booking::create([
             'guest_id' => $guest->id,
             'confirmation_code' => $confirmationCode,
             'apartment_id' => $validated['apartment_id'],
@@ -47,6 +52,11 @@ class BookingController
             'order_date' => now()->toDateString(),
             'notes' => $validated['notes'] ?? null,
         ]);
+
+        $booking->load('apartment');
+
+        Mail::to($guest->email)->send(new BookingConfirmation($booking, $guest));
+        Mail::to(config('mail.from.address'))->send(new BookingConfirmation($booking, $guest));
 
         return back()->with('confirmationCode', $confirmationCode);
     }

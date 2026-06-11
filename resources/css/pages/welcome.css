@@ -31,7 +31,9 @@
     }
     nav.scrolled { background: rgba(6,18,10,.93); box-shadow: 0 10px 40px rgba(0,0,0,.55); }
     .logo { display: flex; align-items: center; gap: 11px; cursor: pointer; text-decoration: none; }
-    .logo-mark { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(210,168,93,.42); display: flex; align-items: center; justify-content: center; background: rgba(210,168,93,.05); flex-shrink: 0; }
+    .logo-mark { width: 36px; height: 36px; border: none; background: none; border-radius: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .logo-icon { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .nav-wrap .logo-mark { width: 60px; height: 60px; }
     .logo-word { font-family: var(--fd); font-size: 19px; font-weight: 500; color: var(--ink); letter-spacing: .04em; }
     .nav-links { display: flex; gap: 30px; }
     .nav-link { background: none; border: none; font-family: var(--fu); font-size: 13px; font-weight: 500; color: rgba(245,240,230,.65); cursor: pointer; padding: 3px 0; transition: color .2s; letter-spacing: .01em; }
@@ -77,7 +79,7 @@
     #page-root { height: 490vh; }
     #stage {
       position: sticky; top: 0; height: 100vh; min-height: 720px;
-      overflow: hidden;
+      overflow: hidden; z-index: 51;
     }
 
     /* ── BACKGROUND ── */
@@ -264,7 +266,7 @@
 
     /* ── BOOKING BAR ── */
     #booking-wrap {
-      position: absolute; bottom: 44px; left: 50%; z-index: 10;
+      position: absolute; bottom: 44px; left: 50%; z-index: 60;
       transform: translateX(-50%);
       width: calc(100% - 80px); max-width: 900px;
       opacity: 0; animation: slideUp 1s ease-out .9s forwards;
@@ -544,6 +546,83 @@
     }
     .apt-card-cta:hover { background: linear-gradient(135deg, var(--prh), var(--pri)); }
     .apt-card-cta:active { transform: scale(.97); }
+
+    /* ─── APARTMENT SHOWCASE (vertical alternating) ─── */
+    .apt-showcase { display: flex; flex-direction: column; gap: 72px; }
+    .apt-row { display: grid; grid-template-columns: 56% 1fr; gap: 40px; align-items: start; }
+    .apt-row--reverse { grid-template-columns: 1fr 56%; }
+
+    /* Carousel */
+    .apt-carousel { display: flex; flex-direction: column; gap: 14px; }
+    .apt-carousel-stage {
+      position: relative; aspect-ratio: 4/3; border-radius: 22px; overflow: hidden; cursor: zoom-in;
+      background:
+        radial-gradient(circle at 70% 30%, var(--apt-tint, rgba(93,170,214,.22)) 0%, transparent 60%),
+        linear-gradient(135deg, #0A1D12 0%, #06140D 100%);
+    }
+    .apt-carousel-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
+    }
+    .apt-carousel-img.active { opacity: 1; pointer-events: auto; }
+    .apt-carousel-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(5,14,9,.68); border: 1px solid rgba(245,240,230,.16);
+      color: var(--ink); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: background .2s, transform .2s; z-index: 2;
+    }
+    .apt-carousel-arrow.prev { left: 14px; }
+    .apt-carousel-arrow.next { right: 14px; }
+    .apt-carousel-arrow.prev:hover { background: rgba(5,14,9,.90); transform: translateY(-50%) translateX(-2px); }
+    .apt-carousel-arrow.next:hover { background: rgba(5,14,9,.90); transform: translateY(-50%) translateX(2px); }
+    .apt-carousel-counter {
+      position: absolute; bottom: 14px; right: 14px; padding: 5px 13px;
+      background: rgba(5,14,9,.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(245,240,230,.12); border-radius: 9999px;
+      font-family: var(--fu); font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      color: rgba(245,240,230,.82);
+    }
+    .apt-carousel-dots { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 0; }
+    .apt-dot {
+      width: 6px; height: 6px; border-radius: 9999px;
+      background: rgba(245,240,230,.22); border: none; cursor: pointer; padding: 0;
+      transition: background .25s, width .25s;
+    }
+    .apt-dot.active { background: var(--apt-color, #5DAAD6); width: 20px; }
+
+    /* Info panel */
+    .apt-info {
+      display: flex; flex-direction: column; gap: 18px; padding: 40px;
+      background: rgba(10,29,18,.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245,240,230,.10); border-radius: 22px;
+    }
+    .apt-info-num {
+      font-family: var(--fd); font-size: 64px; font-weight: 400;
+      line-height: 1; letter-spacing: -.5px; color: var(--apt-color, #5DAAD6); opacity: .28;
+    }
+    .apt-info-name {
+      font-family: var(--fd); font-size: 38px; font-weight: 500;
+      line-height: 1.05; letter-spacing: -.5px; color: var(--ink); margin-top: -10px;
+    }
+    .apt-info-tagline { font-family: var(--fd); font-style: italic; font-size: 16px; color: rgba(245,240,230,.50); line-height: 1.4; }
+    .apt-info-meta {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      font-family: var(--fu); font-size: 13px; font-weight: 500; color: rgba(245,240,230,.62);
+      padding: 16px 0; border-top: 1px solid rgba(245,240,230,.08); border-bottom: 1px solid rgba(245,240,230,.08);
+    }
+    .apt-info-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .apt-info-meta svg { color: rgba(245,240,230,.42); }
+    .apt-info-meta .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(245,240,230,.22); }
+    .apt-info-desc { font-family: var(--fu); font-size: 14px; line-height: 1.75; color: rgba(245,240,230,.56); }
+    .apt-info-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 18px; border-top: 1px solid rgba(245,240,230,.08); gap: 14px; margin-top: auto;
+    }
+    .apt-info-price { display: flex; flex-direction: column; gap: 2px; }
+    .apt-info-val { font-family: var(--fd); font-size: 32px; font-weight: 500; color: var(--ink); letter-spacing: -.4px; line-height: 1; }
+    .apt-info-val .unit { font-family: var(--fu); font-size: 12px; color: rgba(245,240,230,.44); font-weight: 400; margin-left: 4px; }
 
     /* ─── AMENITIES ─── */
     .amen-head { display: flex; flex-direction: column; gap: 18px; margin-bottom: 60px; max-width: 640px; }
@@ -827,12 +906,81 @@
     .dp-btn-confirm:active { transform: scale(.97); }
 
     /* ── RESPONSIVE ── */
+    /* ─── IMAGE LIGHTBOX MODAL ─── */
+    .img-modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(4, 11, 7, 0.88);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      animation: modal-fade-in 0.22s ease both;
+    }
+    @keyframes modal-fade-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .img-modal-frame {
+      position: relative;
+      max-width: min(1200px, 88vw);
+      max-height: 82vh;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 48px 120px rgba(0,0,0,.65);
+      animation: modal-scale-in 0.28s cubic-bezier(0, 0, 0.18, 1) both;
+    }
+    @keyframes modal-scale-in {
+      from { transform: scale(0.94); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .img-modal-frame img {
+      display: block; width: 100%; height: 100%; max-height: 82vh;
+      object-fit: contain;
+    }
+    .img-modal-close {
+      position: fixed; top: 20px; right: 20px;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(5,14,9,.72); border: 1px solid rgba(245,240,230,.18);
+      color: rgba(245,240,230,.90);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: background .18s, transform .18s; z-index: 1001;
+    }
+    .img-modal-close:hover { background: rgba(5,14,9,.94); transform: scale(1.1); }
+    .img-modal-nav { display: contents; }
+    .img-modal-arrow {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(5,14,9,.60); border: 1px solid rgba(245,240,230,.16);
+      color: rgba(245,240,230,.92);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: background .18s, transform .18s; z-index: 1001;
+    }
+    .img-modal-arrow.prev { left: 20px; }
+    .img-modal-arrow.next { right: 20px; }
+    .img-modal-arrow.prev:hover { background: rgba(5,14,9,.88); transform: translateY(-50%) translateX(-3px); }
+    .img-modal-arrow.next:hover { background: rgba(5,14,9,.88); transform: translateY(-50%) translateX(3px); }
+    .img-modal-footer {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 24px;
+      background: rgba(5,14,9,.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(245,240,230,.12); border-radius: 9999px; white-space: nowrap;
+      z-index: 1001;
+    }
+    .img-modal-apt { font-family: var(--fd); font-size: 15px; font-weight: 500; color: rgba(245,240,230,.92); }
+    .img-modal-sep { color: rgba(245,240,230,.30); font-size: 14px; }
+    .img-modal-counter { font-family: var(--fu); font-size: 12px; font-weight: 600; letter-spacing: .06em; color: rgba(245,240,230,.52); }
+
     @media (max-width: 1100px) {
       .apt-panel { left: 40px; width: 440px; }
       .story-grid { grid-template-columns: 1fr; gap: 56px; }
       .story-img { max-width: 540px; margin: 0 auto; }
       .apt-grid { grid-template-columns: repeat(2, 1fr); }
       .apt-grid > :nth-child(3) { grid-column: 1 / -1; max-width: calc(50% - 12px); }
+      .apt-row, .apt-row--reverse { grid-template-columns: 1fr; gap: 24px; }
+      .apt-info { padding: 32px; }
+      .apt-info-name { font-size: 32px; }
       .amen-grid { grid-template-columns: repeat(3, 1fr); }
       .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 260px 260px 260px; }
       .gallery-item.large { grid-row: span 1; grid-column: span 2; }
@@ -845,6 +993,7 @@
       /* NAV */
       .nav-wrap { padding: 12px 16px; }
       nav { height: 54px; padding: 0 16px; }
+      .nav-wrap .logo-mark { width: 40px; height: 40px; }
       .logo-word { font-size: 16px; }
       .nav-links { display: none; }
       .lang-code { display: none; }
@@ -852,13 +1001,22 @@
       .nav-right { gap: 8px; }
 
       /* HERO STICKY ZONE — 180vh so user reaches below-fold after ~one full swipe */
-      #page-root { height: 180vh; }
+      #page-root { height: 500vh; }
+      #stage { height: 100svh; min-height: 100svh; }
       #hero-panel { padding: 90px 24px 290px; }
       .hero-h1 { font-size: clamp(48px, 11vw, 72px); }
 
-      /* APT PANELS — scroll animation doesn't work on mobile, hide entirely */
-      .apt-panel { display: none !important; }
-      #side-ind { display: none; }
+      .apt-panel {
+        left: 16px;
+        width: min(88vw, 390px);
+        padding: 24px 22px;
+        border-radius: 22px;
+      }
+      .apt-name { font-size: 30px; }
+      .apt-tagline { font-size: 14px; margin-bottom: 16px; }
+      .apt-desc { font-size: 13px; line-height: 1.62; }
+      .apt-actions { flex-wrap: wrap; }
+      #side-ind { right: 16px; bottom: 140px; }
 
       /* BOOKING BAR — checkin / checkout side by side, guests + CTA full width */
       #booking-wrap { width: calc(100% - 32px); bottom: 20px; }
@@ -876,6 +1034,12 @@
       .apts-head { grid-template-columns: 1fr; gap: 32px; }
       .apt-grid { grid-template-columns: 1fr; }
       .apt-grid > :nth-child(3) { grid-column: auto; max-width: none; }
+      .apt-showcase { gap: 48px; }
+      .apt-row--reverse .apt-info { order: 2; }
+      .apt-row--reverse .apt-carousel { order: 1; }
+      .apt-info { padding: 28px; }
+      .apt-info-num { font-size: 48px; }
+      .apt-info-name { font-size: 28px; }
       .amen-grid { grid-template-columns: repeat(2, 1fr); }
       .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 220px 220px; }
       .gallery-item.large { grid-row: span 1; grid-column: span 2; }
@@ -891,10 +1055,21 @@
       /* NAV */
       .nav-wrap { padding: 10px 12px; }
       nav { height: 50px; padding: 0 12px; }
+      .nav-wrap .logo-mark { width: 36px; height: 36px; }
       .logo-word { font-size: 15px; }
       .icon-btn { width: 34px; height: 34px; }
       .btn-book { padding: 7px 13px; font-size: 11.5px; }
       .nav-right { gap: 6px; }
+
+      #page-root { height: 500vh; }
+      #stage { height: 100svh; min-height: 100svh; }
+      .apt-panel {
+        left: 12px;
+        width: min(92vw, 360px);
+        padding: 20px 18px;
+      }
+      .apt-name { font-size: 26px; }
+      .apt-num { font-size: 42px; }
 
       /* HERO */
       #hero-panel { padding: 76px 20px 268px; }
@@ -921,9 +1096,18 @@
       .gallery-item.large { grid-column: auto; }
       .ctastrip-actions { flex-direction: column; }
       .ctastrip-actions a { justify-content: center; }
+
+      /* IMAGE MODAL — mobile: arrows below the image */
+      .img-modal-overlay { flex-direction: column; justify-content: center; gap: 16px; padding: 72px 16px 16px; }
+      .img-modal-frame { max-width: 100%; max-height: 60vh; border-radius: 12px; }
+      .img-modal-nav { display: flex; align-items: center; justify-content: center; gap: 20px; }
+      .img-modal-arrow { position: static; transform: none; width: 52px; height: 52px; }
+      .img-modal-arrow.prev:hover, .img-modal-arrow.next:hover { transform: none; }
+      .img-modal-footer { position: static; transform: none; }
     }
     @media (max-width: 420px) {
-      .logo-mark { width: 30px; height: 30px; }
+      .nav-wrap .logo-mark { width: 34px; height: 34px; }
+      .foot-brand .logo-mark { width: 30px; height: 30px; }
       .logo-word { font-size: 14px; }
       .btn-book { padding: 6px 11px; font-size: 11px; }
       .hero-h1 { font-size: clamp(32px, 13vw, 46px); }
