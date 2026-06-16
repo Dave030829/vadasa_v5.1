@@ -18,6 +18,9 @@
 
         <link rel="preload" as="image" href="/assets/hero_done.webp" fetchpriority="high">
 
+        {{-- Paint the themed background before any CSS/JS loads, so there is never a white flash --}}
+        <script>try{document.documentElement.style.backgroundColor=localStorage.getItem('vadasa-theme')==='dark'?'#0b1711':'#f6f2e9';}catch(e){}</script>
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>

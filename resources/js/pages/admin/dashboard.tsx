@@ -48,11 +48,21 @@ type BlockedPeriod = {
     note: string | null;
 };
 
+type PromoCode = {
+    id: number;
+    code: string;
+    type: 'pct' | 'flat';
+    value: number;
+    label: string;
+    is_active: boolean;
+};
+
 type Props = {
     apartments: Apartment[];
     paymentSettings: PaymentSettings;
     bookings: Booking[];
     blockedPeriods: BlockedPeriod[];
+    promoCodes: PromoCode[];
 };
 
 type Flash = {
@@ -278,7 +288,7 @@ function BookingCard({ booking }: { booking: Booking }) {
     );
 }
 
-export default function Dashboard({ apartments, paymentSettings, bookings, blockedPeriods }: Props) {
+export default function Dashboard({ apartments, paymentSettings, bookings, blockedPeriods, promoCodes }: Props) {
     const { props } = usePage<{ flash: Flash }>();
     const flash = props.flash;
 
@@ -346,7 +356,7 @@ export default function Dashboard({ apartments, paymentSettings, bookings, block
                                         Még nincs foglalás.
                                     </div>
                                 ) : (
-                                    <div className="space-y-3">
+                                    <div className="space-y-3 max-h-170 overflow-y-auto pr-1">
                                         {bookings.map((booking) => (
                                             <BookingCard key={booking.id} booking={booking} />
                                         ))}
@@ -455,6 +465,99 @@ export default function Dashboard({ apartments, paymentSettings, bookings, block
                                         ))}
                                     </div>
                                 )}
+                            </section>
+
+                            {/* Promo codes */}
+                            <section>
+                                <SectionHeader title="Promóciós kódok" subtitle="Csak az itt létrehozott kódok működnek. Felhasználóknak kézzel kell megadni őket." />
+                                <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                                    {/* Existing codes */}
+                                    {promoCodes.length > 0 && (
+                                        <div className="divide-y divide-gray-800">
+                                            {promoCodes.map((pc) => (
+                                                <div key={pc.id} className="flex items-center gap-3 px-5 py-3.5">
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="font-mono text-sm font-semibold text-white tracking-wider">{pc.code}</span>
+                                                            <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${pc.is_active ? 'bg-green-900/50 text-green-400' : 'bg-gray-800 text-gray-500'}`}>
+                                                                {pc.is_active ? 'Aktív' : 'Inaktív'}
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-xs text-gray-500 mt-0.5">
+                                                            {pc.label} · {pc.type === 'pct' ? `${pc.value}%` : `${pc.value.toLocaleString('hu-HU')} Ft`} kedvezmény
+                                                        </p>
+                                                    </div>
+                                                    <button
+                                                        onClick={() => router.patch(admin.promoCodes.toggle.url(pc), {}, { preserveScroll: true })}
+                                                        className="text-xs text-gray-400 hover:text-white transition px-2 py-1 rounded hover:bg-gray-800"
+                                                    >
+                                                        {pc.is_active ? 'Kikapcsol' : 'Bekapcsol'}
+                                                    </button>
+                                                    <button
+                                                        onClick={() => { if (confirm(`Törlöd a(z) "${pc.code}" kódot?`)) router.delete(admin.promoCodes.destroy.url(pc), { preserveScroll: true }); }}
+                                                        className="text-xs text-red-500 hover:text-red-400 transition px-2 py-1 rounded hover:bg-gray-800"
+                                                    >
+                                                        Törlés
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {/* Add new code */}
+                                    <Form
+                                        {...admin.promoCodes.store.form()}
+                                        className={`px-5 py-4 ${promoCodes.length > 0 ? 'border-t border-gray-800' : ''}`}
+                                        setDefaultsOnSuccess
+                                    >
+                                        {({ processing }) => (
+                                            <div className="space-y-3">
+                                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Új kód hozzáadása</p>
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    <input
+                                                        type="text"
+                                                        name="code"
+                                                        placeholder="Pl. SUMMER20"
+                                                        className="rounded-lg bg-gray-800 border border-gray-700 px-3 py-1.5 text-sm text-white uppercase placeholder:normal-case placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-white/20 font-mono tracking-wider"
+                                                        style={{ textTransform: 'uppercase' }}
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        name="label"
+                                                        placeholder="Leírás (pl. Nyári akció)"
+                                                        className="rounded-lg bg-gray-800 border border-gray-700 px-3 py-1.5 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-white/20"
+                                                    />
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    <select
+                                                        name="type"
+                                                        defaultValue="pct"
+                                                        className="rounded-lg bg-gray-800 border border-gray-700 px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-white/20"
+                                                    >
+                                                        <option value="pct">Százalék (%)</option>
+                                                        <option value="flat">Fix összeg (Ft)</option>
+                                                    </select>
+                                                    <div className="relative">
+                                                        <input
+                                                            type="number"
+                                                            name="value"
+                                                            placeholder="Érték"
+                                                            min={1}
+                                                            max={100}
+                                                            className="w-full rounded-lg bg-gray-800 border border-gray-700 px-3 py-1.5 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-white/20 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type="submit"
+                                                    disabled={processing}
+                                                    className="rounded-lg bg-white text-gray-950 text-xs font-semibold px-4 py-1.5 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                                                >
+                                                    {processing ? 'Létrehozás…' : 'Kód létrehozása'}
+                                                </button>
+                                            </div>
+                                        )}
+                                    </Form>
+                                </div>
                             </section>
 
                             {/* Payment */}

@@ -1,0 +1,406 @@
+/* ════════════════════════════════════════════════════════════════
+   VADÁSA VILLA — shared chrome for the booking flow (book + checkout)
+   Same token system as the welcome page.
+   ════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #f6f2e9;
+    --bg-soft: #efe9dc;
+    --surface: #fcfaf5;
+    --ink: #203126;
+    --ink-strong: #16241b;
+    --muted: rgba(32, 49, 38, 0.62);
+    --faint: rgba(32, 49, 38, 0.38);
+    --line: rgba(32, 49, 38, 0.14);
+    --line-soft: rgba(32, 49, 38, 0.08);
+    --pine: #2f93a8;
+    --pine-soft: rgba(47, 147, 168, 0.16);
+    --pine-ink: #f6f2e9;
+    --moss: #5f7a39;
+    --gold: #b08542;
+    --gold-soft: rgba(176, 133, 66, 0.14);
+    --ok: #5f7a39;
+    --ok-soft: rgba(95, 122, 57, 0.14);
+    --card-shadow: 0 24px 70px -30px rgba(22, 36, 27, 0.3);
+    --nav-bg: rgba(246, 242, 233, 0.88);
+
+    --fd: 'Cormorant Garamond', Georgia, serif;
+    --fu: 'Inter', system-ui, sans-serif;
+    --gutter: clamp(16px, 4vw, 48px);
+    --max: 1180px;
+}
+
+body.theme-dark {
+    --bg: #0b1711;
+    --bg-soft: #0e1d15;
+    --surface: #122219;
+    --ink: #f2ede1;
+    --ink-strong: #fbf8f0;
+    --muted: rgba(242, 237, 225, 0.62);
+    --faint: rgba(242, 237, 225, 0.4);
+    --line: rgba(242, 237, 225, 0.16);
+    --line-soft: rgba(242, 237, 225, 0.08);
+    --pine: #8fae85;
+    --pine-soft: rgba(143, 174, 133, 0.18);
+    --pine-ink: #0b1711;
+    --moss: #9db465;
+    --gold: #d2a85d;
+    --gold-soft: rgba(210, 168, 93, 0.14);
+    --ok: #9db465;
+    --ok-soft: rgba(157, 180, 101, 0.16);
+    --card-shadow: 0 24px 70px -30px rgba(0, 0, 0, 0.65);
+    --nav-bg: rgba(11, 23, 17, 0.85);
+}
+
+html,
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--fu);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    transition:
+        background 0.45s ease,
+        color 0.45s ease;
+}
+
+::selection {
+    background: var(--gold-soft);
+    color: var(--ink-strong);
+}
+img {
+    display: block;
+    max-width: 100%;
+}
+button {
+    font-family: inherit;
+}
+
+.pg-booking {
+    .ambient {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+            radial-gradient(
+                900px 500px at 85% -10%,
+                var(--gold-soft),
+                transparent 70%
+            ),
+            radial-gradient(
+                700px 500px at -10% 30%,
+                var(--ok-soft),
+                transparent 70%
+            );
+        opacity: 0.55;
+    }
+
+    .page {
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 82px var(--gutter) 72px;
+    }
+
+    /* ── Top bar ─────────────────────────────────────────────────── */
+    .nav-wrap {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 300;
+        background: var(--nav-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--line-soft);
+    }
+    .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        height: 66px;
+        max-width: var(--max);
+        margin: 0 auto;
+        padding-inline: var(--gutter);
+    }
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        min-width: 0;
+    }
+    .logo-mark {
+        width: 50px;
+        height: 50px;
+        flex-shrink: 0;
+    }
+    .logo-word {
+        font-family: var(--fd);
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--ink-strong);
+        white-space: nowrap;
+    }
+    .nav-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 8px 14px;
+        border-radius: 999px;
+        transition:
+            color 0.2s ease,
+            background 0.2s ease;
+    }
+    .nav-back:hover {
+        color: var(--ink-strong);
+        background: var(--line-soft);
+    }
+    .nav-secure {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--faint);
+        letter-spacing: 0.02em;
+    }
+    .theme-toggle-btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        cursor: pointer;
+        background: var(--line-soft);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        transition: background 0.2s ease;
+    }
+    .theme-toggle-btn:hover {
+        background: var(--line);
+    }
+    .theme-icon {
+        position: absolute;
+        transition:
+            opacity 0.25s ease,
+            transform 0.35s cubic-bezier(0.4, 1.4, 0.5, 1);
+    }
+    body.theme-light & .theme-icon.theme-sun {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.4);
+    }
+    body.theme-light & .theme-icon.theme-moon {
+        opacity: 1;
+        transform: none;
+    }
+    body.theme-dark & .theme-icon.theme-sun {
+        opacity: 1;
+        transform: none;
+    }
+    body.theme-dark & .theme-icon.theme-moon {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.4);
+    }
+
+    /* ── Step indicator ──────────────────────────────────────────── */
+    .steps-wrap {
+        display: flex;
+        justify-content: center;
+        margin: 16px 0 0;
+    }
+    .steps {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .step {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--faint);
+        letter-spacing: 0.02em;
+    }
+    .step-num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid var(--line);
+        color: var(--faint);
+    }
+    .step.active {
+        color: var(--ink-strong);
+    }
+    .step.active .step-num {
+        background: var(--pine);
+        border-color: var(--pine);
+        color: var(--pine-ink);
+    }
+    .step.done {
+        color: var(--muted);
+    }
+    .step.done .step-num {
+        background: var(--ok-soft);
+        border-color: transparent;
+        color: var(--ok);
+    }
+    .step-bar {
+        width: 34px;
+        height: 1px;
+        background: var(--line);
+    }
+    .step-bar.done {
+        background: var(--ok);
+    }
+
+    /* ── Page head ───────────────────────────────────────────────── */
+    .page-head {
+        text-align: center;
+        margin: 22px auto 28px;
+        max-width: 640px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .eyebrow {
+        align-self: center;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold);
+    }
+    .page-head h1,
+    .page-head .title {
+        font-family: var(--fd);
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 500;
+        line-height: 1.08;
+        color: var(--ink-strong);
+        letter-spacing: -0.01em;
+    }
+    .page-head em {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--gold);
+    }
+    .page-head p,
+    .page-head .lede {
+        font-size: 14.5px;
+        line-height: 1.75;
+        color: var(--muted);
+    }
+
+    /* ── Cards ───────────────────────────────────────────────────── */
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--line-soft);
+        border-radius: 20px;
+        padding: clamp(16px, 2.5vw, 24px);
+        box-shadow: var(--card-shadow);
+        transition: background 0.45s ease;
+    }
+
+    /* ── Form elements ───────────────────────────────────────────── */
+    .input,
+    .select,
+    .textarea {
+        width: 100%;
+        padding: 13px 15px;
+        border-radius: 12px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        color: var(--ink-strong);
+        font-family: var(--fu);
+        font-size: 14px;
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+        appearance: none;
+    }
+    .input::placeholder,
+    .textarea::placeholder {
+        color: var(--faint);
+    }
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+    .textarea {
+        min-height: 96px;
+        resize: vertical;
+    }
+    .select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 38px;
+        cursor: pointer;
+    }
+
+    /* ── Mobile ──────────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+        .page {
+            padding-top: 84px;
+        }
+        /* hide the "secure booking" text + lock icon on small screens, keep the theme toggle */
+        .nav-secure {
+            font-size: 0;
+            gap: 6px;
+        }
+        .nav-secure > svg {
+            display: none;
+        }
+        .steps {
+            gap: 8px;
+        }
+        .step-bar {
+            width: 18px;
+        }
+        .step:not(.active) {
+            font-size: 0;
+            gap: 0;
+        }
+        .step:not(.active) .step-num {
+            margin: 0;
+        }
+        .page-head {
+            margin: 30px auto 32px;
+        }
+    }
+}
+
+.pg-booking .nav-back {
+    white-space: nowrap;
+}
+
+.pg-booking .apt-thumb,
+.pg-booking .sm-cover {
+    background: var(--bg-soft);
+}

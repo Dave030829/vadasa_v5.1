@@ -35,12 +35,11 @@ class BookPageController
                         $dates[] = $date->format('Y-m-d');
                     }
 
-                    $markerStart = (clone $arrival)->modify('+1 day');
                     $markerEnd = (clone $checkout)->modify('-1 day');
 
-                    if ($markerStart <= $markerEnd) {
+                    if ($arrival <= $markerEnd) {
                         $markerPeriod = new DatePeriod(
-                            $markerStart,
+                            $arrival,
                             new DateInterval('P1D'),
                             (clone $markerEnd)->modify('+1 day'),
                         );
@@ -70,15 +69,13 @@ class BookPageController
             $calendarData,
         );
 
-        // Merge blocked periods into bookedDates so they appear unavailable on the public calendar
+        // Blocked periods disable dates for that apartment only — no dots shown to users.
         BlockedPeriod::all()->each(function (BlockedPeriod $bp) use (&$bookedDates): void {
             $start = new DateTime($bp->start_date->toDateString());
             $end = (new DateTime($bp->end_date->toDateString()))->modify('+1 day'); // end_date is inclusive
 
-            $period = new DatePeriod($start, new DateInterval('P1D'), $end);
-
             $aptId = $bp->apartment_id;
-            foreach ($period as $date) {
+            foreach (new DatePeriod($start, new DateInterval('P1D'), $end) as $date) {
                 $bookedDates[$aptId][] = $date->format('Y-m-d');
             }
 

@@ -6,6 +6,7 @@ use App\Models\Apartment;
 use App\Models\BlockedPeriod;
 use App\Models\Booking;
 use App\Models\Guest;
+use App\Models\PromoCode;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,7 @@ class DashboardController
                 'bank_transfer' => Setting::get('payment_bank_transfer_enabled', 'true') === 'true',
                 'card' => Setting::get('payment_card_enabled', 'false') === 'true',
             ],
+            'promoCodes' => PromoCode::orderByDesc('created_at')->get(['id', 'code', 'type', 'value', 'label', 'is_active']),
             'bookings' => Booking::with('guest', 'apartment')
                 ->orderByDesc('created_at')
                 ->get()
