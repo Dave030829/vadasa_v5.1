@@ -42,7 +42,7 @@ test('book page exposes booked dates for each apartment and excludes checkout da
     $response = $this->get(route('book'));
 
     $response->assertOk()->assertInertia(
-        fn(Assert $page) => $page
+        fn (Assert $page) => $page
             ->component('book')
             ->where('bookedDates.1', [
                 '2026-06-08',
@@ -70,7 +70,7 @@ test('book page de-duplicates booked dates coming from overlapping bookings', fu
     $response = $this->get(route('book'));
 
     $response->assertOk()->assertInertia(
-        fn(Assert $page) => $page
+        fn (Assert $page) => $page
             ->component('book')
             ->where('bookedDates.1', [
                 '2026-06-08',
