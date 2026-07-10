@@ -62,3 +62,4 @@ jobs:
             *.md
             storage/logs/**
             ssh_command.txt
+            **/vendor/**
