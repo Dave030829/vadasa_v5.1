@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import '../../css/app.css';
 import '../../css/pages/welcome.css';
+import LegalModal from '../components/LegalModal';
 import {
     gsap,
     prefersReducedMotion,
@@ -10,6 +11,8 @@ import {
     useScrollReveals,
     useSmoothScroll,
 } from '../lib/gsapSetup';
+import type { LegalDocKey } from '../lib/legalContent';
+import { cn } from '../lib/utils';
 import {
     APT_IMAGES,
     APT_SPECS,
@@ -18,12 +21,76 @@ import {
     VILLA_IMAGES,
 } from '../lib/welcomeContent';
 import type { Lang, SharedApartment } from '../lib/welcomeContent';
-import { cn } from '../lib/utils';
+import '../../css/components/legal-modal.css';
 
 const MAP_EMBED =
     'https://maps.google.com/maps?q=46.8776,16.5483&z=14&output=embed';
 const MAP_DIRECTIONS =
     'https://www.google.com/maps/dir/?api=1&destination=46.8776,16.5483';
+
+/* Footer legal centre — short tab labels per language. */
+const LEGAL_TAB_LABELS: Record<Lang, Record<LegalDocKey, string>> = {
+    en: {
+        imprint: 'Imprint',
+        privacy: 'Privacy',
+        cookiePolicy: 'Cookies',
+        houseRules: 'House rules',
+        termsOfStay: 'Terms',
+        cancellationPolicy: 'Cancellation',
+    },
+    hu: {
+        imprint: 'Impresszum',
+        privacy: 'Adatkezelés',
+        cookiePolicy: 'Sütik',
+        houseRules: 'Házirend',
+        termsOfStay: 'ÁSZF',
+        cancellationPolicy: 'Lemondás',
+    },
+    de: {
+        imprint: 'Impressum',
+        privacy: 'Datenschutz',
+        cookiePolicy: 'Cookies',
+        houseRules: 'Hausordnung',
+        termsOfStay: 'AGB',
+        cancellationPolicy: 'Stornierung',
+    },
+};
+
+const FOOTER_LEGAL_DOCS: LegalDocKey[] = [
+    'imprint',
+    'privacy',
+    'cookiePolicy',
+    'termsOfStay',
+    'houseRules',
+    'cancellationPolicy',
+];
+
+const LEGAL_CLOSE_LABEL: Record<Lang, string> = {
+    en: 'Close',
+    hu: 'Bezárás',
+    de: 'Schließen',
+};
+
+const COOKIE_NOTE: Record<
+    Lang,
+    { text: string; accept: string; more: string }
+> = {
+    en: {
+        text: 'We use only essential cookies needed for the site to work — no tracking.',
+        accept: 'Got it',
+        more: 'Cookie notice',
+    },
+    hu: {
+        text: 'Csak a működéshez szükséges sütiket használunk — nincs nyomkövetés.',
+        accept: 'Rendben',
+        more: 'Süti tájékoztató',
+    },
+    de: {
+        text: 'Wir verwenden nur notwendige Cookies für den Betrieb — kein Tracking.',
+        accept: 'Verstanden',
+        more: 'Cookie-Hinweis',
+    },
+};
 
 /* HugeIcons-style stroke glyphs (24×24), embedded inline so no extra dependency. */
 const ICON_PATHS = {
@@ -215,6 +282,8 @@ export default function Welcome() {
         images: readonly string[];
         idx: number;
     } | null>(null);
+    const [legalDoc, setLegalDoc] = useState<LegalDocKey | null>(null);
+    const [cookieAck, setCookieAck] = useState(true);
 
     const pageRef = useRef<HTMLDivElement>(null);
     const heroRef = useRef<HTMLElement>(null);
@@ -255,8 +324,17 @@ export default function Welcome() {
             }
 
             setIsLight(localStorage.getItem('vadasa-theme') !== 'dark');
+            setCookieAck(localStorage.getItem('vadasa-cookie-ack') === '1');
         } catch {}
     }, []);
+
+    const acceptCookies = () => {
+        setCookieAck(true);
+
+        try {
+            localStorage.setItem('vadasa-cookie-ack', '1');
+        } catch {}
+    };
 
     useEffect(() => {
         document.body.classList.toggle('theme-dark', !isLight);
@@ -1031,6 +1109,7 @@ export default function Welcome() {
                     <div className="amenity-mosaic">
                         {AMENITY_FEATURED.map(({ idx, img, icon }, i) => {
                             const [title, sub] = t.amenities.items[idx];
+
                             return (
                                 <article
                                     key={title}
@@ -1310,15 +1389,54 @@ export default function Welcome() {
                     <div className="footer-bottom">
                         <span>{t.footer.copyright}</span>
                         <div className="footer-bottom-links">
-                            {t.footer.footLinks.map((l) => (
-                                <a key={l} href="#">
-                                    {l}
-                                </a>
+                            {FOOTER_LEGAL_DOCS.map((key) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    onClick={() => setLegalDoc(key)}
+                                >
+                                    {LEGAL_TAB_LABELS[lang][key]}
+                                </button>
                             ))}
                         </div>
                     </div>
                 </div>
             </footer>
+
+            {/* ── Legal centre ── */}
+            {legalDoc && (
+                <LegalModal
+                    lang={lang}
+                    initialDoc={legalDoc}
+                    docs={FOOTER_LEGAL_DOCS}
+                    tabLabels={LEGAL_TAB_LABELS[lang]}
+                    closeLabel={LEGAL_CLOSE_LABEL[lang]}
+                    onClose={() => setLegalDoc(null)}
+                />
+            )}
+
+            {/* ── Cookie notice ── */}
+            {!cookieAck && (
+                <div className="cookie-note" role="dialog" aria-live="polite">
+                    <p>
+                        {COOKIE_NOTE[lang].text}{' '}
+                        <button
+                            type="button"
+                            className="cookie-note-link"
+                            onClick={() => setLegalDoc('cookiePolicy')}
+                        >
+                            {COOKIE_NOTE[lang].more}
+                        </button>
+                    </p>
+                    <button
+                        type="button"
+                        className="cookie-note-accept"
+                        onClick={acceptCookies}
+                    >
+                        {COOKIE_NOTE[lang].accept}
+                    </button>
+                </div>
+            )}
 
             {/* ── Lightbox ── */}
             {lightbox && (

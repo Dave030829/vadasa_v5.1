@@ -1,6 +1,6 @@
-import sharp from 'sharp';
 import { readdir, mkdir, stat } from 'fs/promises';
 import { join, basename, extname } from 'path';
+import sharp from 'sharp';
 
 const ASSETS = 'public/assets';
 
@@ -28,9 +28,14 @@ const IMG_EXTS = new Set(['.jpg', '.jpeg', '.png']);
 
 async function processDir(dir) {
     const entries = await readdir(join(ASSETS, dir));
+
     for (const entry of entries) {
         const ext = extname(entry).toLowerCase();
-        if (!IMG_EXTS.has(ext) || entry.startsWith('main_image')) continue;
+
+        if (!IMG_EXTS.has(ext) || entry.startsWith('main_image')) {
+continue;
+}
+
         JOBS.push({
             src: `${dir}/${entry}`,
             dest: `${dir}/${basename(entry, ext)}.webp`,
@@ -63,13 +68,19 @@ function fmt(bytes) {
 }
 
 async function run() {
-    for (const dir of APT_DIRS) await processDir(dir);
+    for (const dir of APT_DIRS) {
+await processDir(dir);
+}
 
     console.log(`\nOptimising ${JOBS.length} images…\n`);
+
     for (const job of JOBS) {
         await optimise(job);
     }
+
     console.log('\nDone. Update your <img> src attributes to use the .webp paths.\n');
 }
 
-run().catch((err) => { console.error(err); process.exit(1); });
+run().catch((err) => {
+ console.error(err); process.exit(1); 
+});

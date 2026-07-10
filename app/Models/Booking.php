@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Booking extends Model
 {
-    /** @use HasFactory<\Database\Factories\BookingFactory> */
+    /** @use HasFactory<BookingFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -20,6 +21,7 @@ class Booking extends Model
         'nights_stay',
         'total_price',
         'payment_method',
+        'payment_status',
         'order_date',
         'notes',
     ];
@@ -30,6 +32,7 @@ class Booking extends Model
             'arrival_date' => 'date',
             'checkout_date' => 'date',
             'order_date' => 'date',
+            'total_price' => 'integer',
         ];
     }
 

@@ -1,4 +1,10 @@
-export type LegalDocKey = 'houseRules' | 'termsOfStay' | 'cancellationPolicy';
+export type LegalDocKey =
+    | 'houseRules'
+    | 'termsOfStay'
+    | 'cancellationPolicy'
+    | 'imprint'
+    | 'privacy'
+    | 'cookiePolicy';
 
 export type LegalSection = {
     heading: string;
@@ -15,6 +21,103 @@ type LegalContent = Record<LegalDocKey, LegalDoc>;
 
 export const LEGAL_CONTENT: Record<'en' | 'hu' | 'de', LegalContent> = {
     en: {
+        imprint: {
+            title: 'Site Information (Imprint)',
+            updated: 'Last updated: June 2026',
+            sections: [
+                {
+                    heading: 'Service provider',
+                    paragraphs: [
+                        'Vadása Villa is operated by [COMPANY / HOST NAME].',
+                        'Registered seat: [ADDRESS, POSTCODE, CITY, Hungary].',
+                        'Company registration number / private-accommodation registration number: [NUMBER].',
+                        'Tax number (adószám): [TAX NUMBER].',
+                    ],
+                },
+                {
+                    heading: 'Accommodation registration',
+                    paragraphs: [
+                        'NTAK registration number: [NTAK NUMBER].',
+                        'Operating / registration number issued by the local notary: [NUMBER].',
+                    ],
+                },
+                {
+                    heading: 'Contact',
+                    paragraphs: [
+                        'Email: [EMAIL]. Phone: [PHONE].',
+                        'Hosting provider: [HOSTING PROVIDER — NAME, ADDRESS, CONTACT].',
+                    ],
+                },
+                {
+                    heading: 'Supervision & dispute resolution',
+                    paragraphs: [
+                        'Consumer-protection authority: the competent county government office (kormányhivatal).',
+                        'Conciliation board (békéltető testület): [COUNTY] Békéltető Testület. EU Online Dispute Resolution platform: https://ec.europa.eu/consumers/odr.',
+                    ],
+                },
+            ],
+        },
+        privacy: {
+            title: 'Privacy Notice',
+            updated: 'Last updated: June 2026',
+            sections: [
+                {
+                    heading: 'Who we are',
+                    paragraphs: [
+                        'The data controller is [COMPANY / HOST NAME], [ADDRESS], email [EMAIL]. This notice explains how we handle your personal data under the GDPR (Regulation (EU) 2016/679).',
+                    ],
+                },
+                {
+                    heading: 'What we collect and why',
+                    paragraphs: [
+                        'To process your booking we collect your name, email, phone number, country and any notes you provide. Legal basis: performance of the accommodation contract (Art. 6(1)(b)).',
+                        'As a Hungarian accommodation provider we are legally required to register guest data — including a valid ID or passport for every guest — through the VIZA system and to report data to the National Tourism Data Supply Centre (NTAK). Legal basis: compliance with a legal obligation (Art. 6(1)(c)).',
+                    ],
+                },
+                {
+                    heading: 'Who we share it with',
+                    paragraphs: [
+                        'We use the following processors: our email provider (Resend), our hosting provider, and — once enabled — our payment provider. Guest-registration data is transmitted to the authorities via VIZA/NTAK as required by law.',
+                    ],
+                },
+                {
+                    heading: 'How long we keep it',
+                    paragraphs: [
+                        'Booking and accounting records are retained for the period required by Hungarian tax and accounting law (currently 8 years). Guest-registration data is retained as required by the relevant tourism legislation.',
+                    ],
+                },
+                {
+                    heading: 'Your rights',
+                    paragraphs: [
+                        'You have the right to access, rectify, erase, restrict and port your data, and to object to processing. To exercise these rights contact [EMAIL]. You may lodge a complaint with the Hungarian supervisory authority, NAIH (naih.hu).',
+                    ],
+                },
+            ],
+        },
+        cookiePolicy: {
+            title: 'Cookie Notice',
+            updated: 'Last updated: June 2026',
+            sections: [
+                {
+                    heading: 'How we use cookies',
+                    paragraphs: [
+                        'We use only strictly necessary, first-party storage: your language and theme preference and a short-lived record of your in-progress booking. These are required for the site to work and do not track you.',
+                    ],
+                },
+                {
+                    heading: 'No analytics or marketing',
+                    paragraphs: [
+                        'We do not currently use analytics, advertising or third-party tracking cookies. If this changes, we will ask for your consent first.',
+                    ],
+                },
+                {
+                    heading: 'Managing cookies',
+                    paragraphs: [
+                        'You can clear or block this storage in your browser settings; some booking features may stop working if you do.',
+                    ],
+                },
+            ],
+        },
         houseRules: {
             title: 'House Rules',
             updated: 'Last updated: June 2026',
@@ -115,7 +218,9 @@ export const LEGAL_CONTENT: Record<'en' | 'hu' | 'de', LegalContent> = {
                 },
                 {
                     heading: 'Governing law',
-                    paragraphs: ['These terms are governed by the laws of Hungary.'],
+                    paragraphs: [
+                        'These terms are governed by the laws of Hungary.',
+                    ],
                 },
             ],
         },
@@ -157,6 +262,103 @@ export const LEGAL_CONTENT: Record<'en' | 'hu' | 'de', LegalContent> = {
         },
     },
     hu: {
+        imprint: {
+            title: 'Impresszum',
+            updated: 'Utolsó frissítés: 2026. június',
+            sections: [
+                {
+                    heading: 'Szolgáltató',
+                    paragraphs: [
+                        'A Vadása Villát a(z) [CÉG / ÜZEMELTETŐ NEVE] üzemelteti.',
+                        'Székhely: [CÍM, IRÁNYÍTÓSZÁM, VÁROS].',
+                        'Cégjegyzékszám / magánszálláshely nyilvántartási szám: [SZÁM].',
+                        'Adószám: [ADÓSZÁM].',
+                    ],
+                },
+                {
+                    heading: 'Szálláshely-nyilvántartás',
+                    paragraphs: [
+                        'NTAK regisztrációs szám: [NTAK SZÁM].',
+                        'A jegyző által kiadott szálláshely üzemeltetési / nyilvántartási szám: [SZÁM].',
+                    ],
+                },
+                {
+                    heading: 'Kapcsolat',
+                    paragraphs: [
+                        'E-mail: [EMAIL]. Telefon: [TELEFON].',
+                        'Tárhelyszolgáltató: [TÁRHELYSZOLGÁLTATÓ — NÉV, CÍM, ELÉRHETŐSÉG].',
+                    ],
+                },
+                {
+                    heading: 'Felügyelet és vitarendezés',
+                    paragraphs: [
+                        'Fogyasztóvédelmi hatóság: az illetékes vármegyei kormányhivatal.',
+                        'Békéltető testület: [VÁRMEGYE] Békéltető Testület. Európai online vitarendezési platform: https://ec.europa.eu/consumers/odr.',
+                    ],
+                },
+            ],
+        },
+        privacy: {
+            title: 'Adatkezelési tájékoztató',
+            updated: 'Utolsó frissítés: 2026. június',
+            sections: [
+                {
+                    heading: 'Az adatkezelő',
+                    paragraphs: [
+                        'Az adatkezelő a(z) [CÉG / ÜZEMELTETŐ NEVE], [CÍM], e-mail: [EMAIL]. Jelen tájékoztató ismerteti, hogyan kezeljük személyes adatait a GDPR (az (EU) 2016/679 rendelet) szerint.',
+                    ],
+                },
+                {
+                    heading: 'Milyen adatokat és miért',
+                    paragraphs: [
+                        'A foglalás teljesítéséhez bekérjük nevét, e-mail-címét, telefonszámát, országát és az esetleges megjegyzéseit. Jogalap: a szálláshely-szolgáltatási szerződés teljesítése (6. cikk (1) b)).',
+                        'Szálláshely-szolgáltatóként jogszabály kötelez a vendégadatok — minden vendég érvényes okmányának — rögzítésére a VIZA rendszeren keresztül, valamint adatszolgáltatásra az NTAK felé. Jogalap: jogi kötelezettség teljesítése (6. cikk (1) c)).',
+                    ],
+                },
+                {
+                    heading: 'Adatfeldolgozók',
+                    paragraphs: [
+                        'Igénybe vett adatfeldolgozók: e-mail szolgáltatónk (Resend), tárhelyszolgáltatónk, valamint — bekapcsolás után — fizetési szolgáltatónk. A vendégadatokat jogszabályi kötelezettség alapján a VIZA/NTAK rendszeren keresztül továbbítjuk a hatóságok felé.',
+                    ],
+                },
+                {
+                    heading: 'Megőrzési idő',
+                    paragraphs: [
+                        'A foglalási és számviteli bizonylatokat a magyar adó- és számviteli jogszabályok által előírt ideig (jelenleg 8 év) őrizzük. A vendégadatokat a vonatkozó turisztikai jogszabályokban előírt ideig tároljuk.',
+                    ],
+                },
+                {
+                    heading: 'Az Ön jogai',
+                    paragraphs: [
+                        'Joga van adataihoz hozzáférni, azokat helyesbíteni, törölni, kezelésüket korlátozni, az adathordozhatósághoz, valamint tiltakozni a kezelés ellen. Jogai gyakorlásához írjon a [EMAIL] címre. Panaszt tehet a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH, naih.hu).',
+                    ],
+                },
+            ],
+        },
+        cookiePolicy: {
+            title: 'Süti tájékoztató',
+            updated: 'Utolsó frissítés: 2026. június',
+            sections: [
+                {
+                    heading: 'Hogyan használunk sütiket',
+                    paragraphs: [
+                        'Kizárólag a működéshez feltétlenül szükséges, saját tárolást használunk: a nyelvi és megjelenési beállítását, valamint a folyamatban lévő foglalás rövid életű adatait. Ezek a webhely működéséhez szükségesek, és nem követik Önt.',
+                    ],
+                },
+                {
+                    heading: 'Nincs analitika vagy marketing',
+                    paragraphs: [
+                        'Jelenleg nem használunk analitikai, hirdetési vagy harmadik féltől származó követő sütiket. Ha ez megváltozik, először az Ön hozzájárulását kérjük.',
+                    ],
+                },
+                {
+                    heading: 'Sütik kezelése',
+                    paragraphs: [
+                        'A tárolt adatok a böngésző beállításaiban törölhetők vagy letilthatók; ez esetben egyes foglalási funkciók nem működnek.',
+                    ],
+                },
+            ],
+        },
         houseRules: {
             title: 'Házirend',
             updated: 'Utolsó frissítés: 2026. június',
@@ -244,7 +446,8 @@ export const LEGAL_CONTENT: Record<'en' | 'hu' | 'de', LegalContent> = {
                     ],
                 },
                 {
-                    heading: 'Belépés megtagadásának vagy a tartózkodás megszüntetésének joga',
+                    heading:
+                        'Belépés megtagadásának vagy a tartózkodás megszüntetésének joga',
                     paragraphs: [
                         'Fenntartjuk a jogot, hogy a házirend súlyos vagy ismételt megsértése — például károkozás, más vendégek zavarása vagy veszélyes viselkedés — esetén megtagadjuk a belépést, vagy visszatérítés nélkül megszüntessük a tartózkodást.',
                     ],
@@ -301,6 +504,103 @@ export const LEGAL_CONTENT: Record<'en' | 'hu' | 'de', LegalContent> = {
         },
     },
     de: {
+        imprint: {
+            title: 'Impressum',
+            updated: 'Zuletzt aktualisiert: Juni 2026',
+            sections: [
+                {
+                    heading: 'Dienstanbieter',
+                    paragraphs: [
+                        'Die Vadása Villa wird betrieben von [FIRMA / GASTGEBER].',
+                        'Sitz: [ADRESSE, PLZ, ORT, Ungarn].',
+                        'Handelsregisternummer / Registrierungsnummer der Privatunterkunft: [NUMMER].',
+                        'Steuernummer (adószám): [STEUERNUMMER].',
+                    ],
+                },
+                {
+                    heading: 'Beherbergungsregistrierung',
+                    paragraphs: [
+                        'NTAK-Registrierungsnummer: [NTAK-NUMMER].',
+                        'Vom Notar erteilte Betriebs- / Registrierungsnummer der Unterkunft: [NUMMER].',
+                    ],
+                },
+                {
+                    heading: 'Kontakt',
+                    paragraphs: [
+                        'E-Mail: [EMAIL]. Telefon: [TELEFON].',
+                        'Hosting-Anbieter: [NAME, ADRESSE, KONTAKT].',
+                    ],
+                },
+                {
+                    heading: 'Aufsicht & Streitbeilegung',
+                    paragraphs: [
+                        'Verbraucherschutzbehörde: das zuständige Komitats-Regierungsamt (kormányhivatal).',
+                        'Schlichtungsstelle (békéltető testület): [KOMITAT] Békéltető Testület. EU-Plattform zur Online-Streitbeilegung: https://ec.europa.eu/consumers/odr.',
+                    ],
+                },
+            ],
+        },
+        privacy: {
+            title: 'Datenschutzerklärung',
+            updated: 'Zuletzt aktualisiert: Juni 2026',
+            sections: [
+                {
+                    heading: 'Verantwortlicher',
+                    paragraphs: [
+                        'Verantwortlich ist [FIRMA / GASTGEBER], [ADRESSE], E-Mail: [EMAIL]. Diese Erklärung beschreibt, wie wir Ihre personenbezogenen Daten gemäß der DSGVO (Verordnung (EU) 2016/679) verarbeiten.',
+                    ],
+                },
+                {
+                    heading: 'Welche Daten und warum',
+                    paragraphs: [
+                        'Zur Abwicklung Ihrer Buchung erheben wir Name, E-Mail, Telefonnummer, Land und etwaige Anmerkungen. Rechtsgrundlage: Erfüllung des Beherbergungsvertrags (Art. 6 Abs. 1 lit. b).',
+                        'Als ungarischer Beherbergungsbetrieb sind wir gesetzlich verpflichtet, Gästedaten — einschließlich eines gültigen Ausweises jedes Gastes — über das VIZA-System zu erfassen und Daten an das NTAK zu melden. Rechtsgrundlage: Erfüllung einer rechtlichen Verpflichtung (Art. 6 Abs. 1 lit. c).',
+                    ],
+                },
+                {
+                    heading: 'Empfänger',
+                    paragraphs: [
+                        'Eingesetzte Auftragsverarbeiter: unser E-Mail-Anbieter (Resend), unser Hosting-Anbieter und — nach Aktivierung — unser Zahlungsdienstleister. Gästedaten werden gesetzlich vorgeschrieben über VIZA/NTAK an die Behörden übermittelt.',
+                    ],
+                },
+                {
+                    heading: 'Speicherdauer',
+                    paragraphs: [
+                        'Buchungs- und Buchhaltungsunterlagen werden für den nach ungarischem Steuer- und Buchhaltungsrecht vorgeschriebenen Zeitraum (derzeit 8 Jahre) aufbewahrt. Gästedaten werden gemäß den einschlägigen Tourismusvorschriften gespeichert.',
+                    ],
+                },
+                {
+                    heading: 'Ihre Rechte',
+                    paragraphs: [
+                        'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Zur Ausübung schreiben Sie an [EMAIL]. Beschwerden können Sie bei der ungarischen Aufsichtsbehörde NAIH (naih.hu) einreichen.',
+                    ],
+                },
+            ],
+        },
+        cookiePolicy: {
+            title: 'Cookie-Hinweis',
+            updated: 'Zuletzt aktualisiert: Juni 2026',
+            sections: [
+                {
+                    heading: 'Wie wir Cookies verwenden',
+                    paragraphs: [
+                        'Wir verwenden ausschließlich unbedingt erforderliche First-Party-Speicherung: Ihre Sprach- und Designeinstellung sowie kurzlebige Daten Ihrer laufenden Buchung. Diese sind für den Betrieb notwendig und verfolgen Sie nicht.',
+                    ],
+                },
+                {
+                    heading: 'Keine Analyse oder Werbung',
+                    paragraphs: [
+                        'Wir verwenden derzeit keine Analyse-, Werbe- oder Tracking-Cookies von Dritten. Sollte sich dies ändern, holen wir zuvor Ihre Einwilligung ein.',
+                    ],
+                },
+                {
+                    heading: 'Cookies verwalten',
+                    paragraphs: [
+                        'Sie können die Speicherung in Ihren Browsereinstellungen löschen oder blockieren; einige Buchungsfunktionen funktionieren dann möglicherweise nicht.',
+                    ],
+                },
+            ],
+        },
         houseRules: {
             title: 'Hausordnung',
             updated: 'Zuletzt aktualisiert: Juni 2026',
@@ -388,7 +688,8 @@ export const LEGAL_CONTENT: Record<'en' | 'hu' | 'de', LegalContent> = {
                     ],
                 },
                 {
-                    heading: 'Recht auf Verweigerung oder Beendigung des Aufenthalts',
+                    heading:
+                        'Recht auf Verweigerung oder Beendigung des Aufenthalts',
                     paragraphs: [
                         'Wir behalten uns das Recht vor, den Zutritt zu verweigern oder einen Aufenthalt ohne Rückerstattung zu beenden, wenn die Hausordnung schwer oder wiederholt verletzt wird, etwa durch Sachschäden, Störung anderer Gäste oder unsicheres Verhalten.',
                     ],
@@ -401,7 +702,9 @@ export const LEGAL_CONTENT: Record<'en' | 'hu' | 'de', LegalContent> = {
                 },
                 {
                     heading: 'Anwendbares Recht',
-                    paragraphs: ['Diese Bedingungen unterliegen dem Recht Ungarns.'],
+                    paragraphs: [
+                        'Diese Bedingungen unterliegen dem Recht Ungarns.',
+                    ],
                 },
             ],
         },

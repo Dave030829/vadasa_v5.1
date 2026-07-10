@@ -14,6 +14,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
       - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
@@ -21,14 +27,13 @@ jobs:
           extensions: mbstring, xml, ctype, iconv, intl, bcmath, dom, curl, zip, gd
           tools: composer:v2
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
       - name: Install Composer dependencies
         run: composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
+
+      - name: Prepare throwaway .env for build-time artisan commands
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
 
       - name: Install NPM & Build Vite assets
         run: |
@@ -42,9 +47,10 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           timeout: 300000
-          server-dir: ./
+          server-dir: ./  # Mivel az FTP fiók egyből a mappába mutat, ide csak ennyi kell!
           protocol: ftp
           port: 21
+          # Kizárjuk a fejlesztői fájlokat és a node_modules-t — a vendor MARAD, az kell a futáshoz!
           exclude: |
             **/.git*
             **/.git*/**
@@ -55,3 +61,4 @@ jobs:
             phpunit.xml
             *.md
             storage/logs/**
+            ssh_command.txt

@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\BookingsController;
+use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GuestsController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\PromoCodeController as AdminPromoCodeController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -24,12 +27,23 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
     Route::middleware(['admin', 'throttle:admin-write'])->group(function (): void {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::patch('apartments/{apartment}', [DashboardController::class, 'updatePrice'])->name('apartments.updatePrice');
-        Route::patch('apartments/{apartment}/name', [DashboardController::class, 'updateName'])->name('apartments.updateName');
+
+        Route::get('calendar', [CalendarController::class, 'index'])->name('calendar');
+        Route::post('blocked-periods', [CalendarController::class, 'blockDates'])->name('blocked-periods.store');
+        Route::delete('blocked-periods/{blockedPeriod}', [CalendarController::class, 'unblockDates'])->name('blocked-periods.destroy');
+
+        Route::get('bookings', [BookingsController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/export', [BookingsController::class, 'export'])->name('bookings.export');
+        Route::patch('bookings/{booking}/payment-status', [BookingsController::class, 'updatePaymentStatus'])->name('bookings.updatePaymentStatus');
+        Route::delete('bookings/{booking}', [BookingsController::class, 'destroy'])->name('bookings.destroy');
+
+        Route::get('guests', [GuestsController::class, 'index'])->name('guests.index');
+
+        Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::patch('settings', [SettingsController::class, 'update'])->name('settings.update');
-        Route::delete('bookings/{booking}', [DashboardController::class, 'destroyBooking'])->name('bookings.destroy');
-        Route::post('blocked-periods', [DashboardController::class, 'blockDates'])->name('blocked-periods.store');
-        Route::delete('blocked-periods/{blockedPeriod}', [DashboardController::class, 'unblockDates'])->name('blocked-periods.destroy');
+        Route::patch('apartments/{apartment}', [SettingsController::class, 'updatePrice'])->name('apartments.updatePrice');
+        Route::patch('apartments/{apartment}/name', [SettingsController::class, 'updateName'])->name('apartments.updateName');
+
         Route::post('promo-codes', [AdminPromoCodeController::class, 'store'])->name('promo-codes.store');
         Route::patch('promo-codes/{promoCode}/toggle', [AdminPromoCodeController::class, 'toggle'])->name('promo-codes.toggle');
         Route::delete('promo-codes/{promoCode}', [AdminPromoCodeController::class, 'destroy'])->name('promo-codes.destroy');

@@ -24,6 +24,7 @@ export function readBookingPrefs(): BookingPrefs | null {
         const match = document.cookie.match(
             /(?:^|;\s*)vadasa-booking-prefs=([^;]*)/,
         );
+
         return match ? (JSON.parse(decodeURIComponent(match[1])) as BookingPrefs) : null;
     } catch {
         return null;

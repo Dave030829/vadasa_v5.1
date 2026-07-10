@@ -9,6 +9,13 @@ class Apartment extends Model
 {
     protected $fillable = ['name', 'name_en', 'name_de', 'slug', 'price_per_night'];
 
+    protected function casts(): array
+    {
+        return [
+            'price_per_night' => 'integer',
+        ];
+    }
+
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

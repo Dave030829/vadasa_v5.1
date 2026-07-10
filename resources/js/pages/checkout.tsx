@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import '../../css/app.css';
 import '../../css/pages/booking-shared.css';
 import '../../css/pages/checkout.css';
+import '../../css/components/legal-modal.css';
 import LegalModal from '../components/LegalModal';
 import { useScrollReveals } from '../lib/gsapSetup';
 import type { LegalDocKey } from '../lib/legalContent';
@@ -97,6 +98,8 @@ const TRANSLATIONS = {
             promoErr: 'Code not recognised.',
             promoOk: (label: string) => `✓ ${label} applied`,
             cta: 'Confirm and pay',
+            bookingError:
+                'We could not complete your booking. Please review your dates and try again.',
             trust: [
                 {
                     bold: 'Free cancellation',
@@ -216,6 +219,8 @@ const TRANSLATIONS = {
             promoErr: 'Ismeretlen promóciós kód.',
             promoOk: (label: string) => `✓ ${label} alkalmazva`,
             cta: 'Megerősítés és fizetés',
+            bookingError:
+                'Nem sikerült befejezni a foglalást. Kérjük, ellenőrizze a dátumokat és próbálja újra.',
             trust: [
                 {
                     bold: 'Ingyenes lemondás',
@@ -336,6 +341,8 @@ const TRANSLATIONS = {
             promoErr: 'Ungültiger Aktionscode.',
             promoOk: (label: string) => `✓ ${label} angewendet`,
             cta: 'Bestätigen und bezahlen',
+            bookingError:
+                'Die Buchung konnte nicht abgeschlossen werden. Bitte überprüfen Sie Ihre Daten und versuchen Sie es erneut.',
             trust: [
                 {
                     bold: 'Kostenlose Stornierung',
@@ -427,6 +434,11 @@ export default function Checkout() {
     const [isLight, setIsLight] = useState(true);
     const pageRef = useRef<HTMLDivElement>(null);
     useScrollReveals(pageRef);
+    /* Stable per-attempt key so a double-submit / retry can't create a second
+       booking — the server returns the same confirmation for the same key. */
+    const idempotencyKey = useRef<string>(
+        globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+    );
     const [lang, setLang] = useState<Lang>('hu');
 
     /* ── URL params — start empty so SSR and initial client render match,
@@ -457,6 +469,7 @@ export default function Checkout() {
         const base = APTS_BASE[id] ?? APTS_BASE[1];
         const dbApt = props.apartments?.find((a) => a.id === id);
         const price = dbApt?.price_per_night ?? base.price;
+
         return { id, ...base, price, name: '', tag: '' };
     });
 
@@ -508,6 +521,7 @@ export default function Checkout() {
     /* ── Success ── */
     const [showSuccess, setShowSuccess] = useState(false);
     const [confirmCode, setConfirmCode] = useState('');
+    const [bookingError, setBookingError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
 
     /* ── Theme & language ── */
@@ -538,6 +552,7 @@ export default function Checkout() {
     // Re-resolve names now that `t` is available (lang may have changed after mount)
     const resolvedApts = selectedApts.map((a) => {
         const dbApt = props.apartments?.find((db) => db.id === a.id);
+
         return {
             ...a,
             name: dbApt
@@ -565,7 +580,10 @@ export default function Checkout() {
 
     async function applyPromo() {
         const code = promoInput.trim().toUpperCase();
-        if (!code || promoLoading) return;
+
+        if (!code || promoLoading) {
+return;
+}
 
         setPromoLoading(true);
         setPromoFeedback('');
@@ -617,6 +635,7 @@ export default function Checkout() {
         }
 
         setSubmitting(true);
+        setBookingError(null);
         router.post(
             '/checkout',
             {
@@ -635,6 +654,7 @@ export default function Checkout() {
                 total_price: grandTotal,
                 payment_method:
                     payMethod === 'bank' ? 'bank_transfer' : payMethod,
+                idempotency_key: idempotencyKey.current,
             },
             {
                 onSuccess: (page) => {
@@ -649,6 +669,15 @@ export default function Checkout() {
                     }
 
                     setShowSuccess(true);
+                },
+                onError: (errors) => {
+                    const msg =
+                        errors.booking ||
+                        errors.arrival_date ||
+                        errors.checkout_date ||
+                        Object.values(errors)[0] ||
+                        t.sm.bookingError;
+                    setBookingError(msg);
                 },
                 onFinish: () => setSubmitting(false),
             },
@@ -1378,7 +1407,9 @@ export default function Checkout() {
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 e.preventDefault();
-                                                setLegalDoc('cancellationPolicy');
+                                                setLegalDoc(
+                                                    'cancellationPolicy',
+                                                );
                                             }}
                                         >
                                             {t.pay.cancelPolicy}
@@ -1576,6 +1607,12 @@ export default function Checkout() {
                                         </div>
                                     )}
                                 </div>
+
+                                {bookingError && (
+                                    <div className="sm-error" role="alert">
+                                        {bookingError}
+                                    </div>
+                                )}
 
                                 <button
                                     className="sm-cta"

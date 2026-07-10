@@ -8,5 +8,8 @@ class PromoCode extends Model
 {
     protected $fillable = ['code', 'type', 'value', 'label', 'is_active'];
 
-    protected $casts = ['is_active' => 'boolean'];
+    protected $casts = [
+        'is_active' => 'boolean',
+        'value' => 'integer',
+    ];
 }

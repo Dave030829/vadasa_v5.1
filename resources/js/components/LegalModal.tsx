@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { LEGAL_CONTENT, type LegalDocKey } from '../lib/legalContent';
+import { LEGAL_CONTENT  } from '../lib/legalContent';
+import type {LegalDocKey} from '../lib/legalContent';
 import { cn } from '../lib/utils';
 
 type Lang = 'en' | 'hu' | 'de';
@@ -7,12 +8,14 @@ type Lang = 'en' | 'hu' | 'de';
 type Props = {
     lang: Lang;
     initialDoc: LegalDocKey;
-    tabLabels: Record<LegalDocKey, string>;
+    tabLabels: Partial<Record<LegalDocKey, string>>;
     closeLabel: string;
     onClose: () => void;
+    /** Which docs appear as tabs; defaults to the booking documents. */
+    docs?: LegalDocKey[];
 };
 
-const DOC_ORDER: LegalDocKey[] = [
+const DEFAULT_DOC_ORDER: LegalDocKey[] = [
     'houseRules',
     'termsOfStay',
     'cancellationPolicy',
@@ -24,6 +27,7 @@ export default function LegalModal({
     tabLabels,
     closeLabel,
     onClose,
+    docs = DEFAULT_DOC_ORDER,
 }: Props) {
     const [active, setActive] = useState<LegalDocKey>(initialDoc);
     const content = LEGAL_CONTENT[lang];
@@ -53,7 +57,7 @@ export default function LegalModal({
                 aria-modal="true"
             >
                 <div className="legal-tabs">
-                    {DOC_ORDER.map((key) => (
+                    {docs.map((key) => (
                         <button
                             key={key}
                             type="button"

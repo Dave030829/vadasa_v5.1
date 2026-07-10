@@ -676,6 +676,7 @@ export default function Book() {
     })();
     const [viewMonth, setViewMonth] = useState(() => {
         const base = initialCi ?? null;
+
         return base
             ? new Date(base.getFullYear(), base.getMonth(), 1)
             : new Date(today.getFullYear(), today.getMonth(), 1);

@@ -299,125 +299,7 @@
         text-decoration: underline;
     }
 
-    /* ── Legal modal ─────────────────────────────────────────────── */
-    .legal-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 500;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(8, 14, 10, 0.65);
-        backdrop-filter: blur(10px);
-        padding: 20px;
-        animation: legal-in 0.25s ease;
-    }
-    .legal-dialog {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 640px;
-        max-height: min(720px, 86vh);
-        border-radius: 22px;
-        background: var(--surface);
-        border: 1px solid var(--line-soft);
-        box-shadow: var(--card-shadow);
-        overflow: hidden;
-    }
-    .legal-tabs {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        flex-shrink: 0;
-        padding: 14px 14px 14px 20px;
-        border-bottom: 1px solid var(--line-soft);
-    }
-    .legal-tab {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 9px 14px;
-        border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 600;
-        text-transform: capitalize;
-        color: var(--muted);
-        transition:
-            background 0.2s ease,
-            color 0.2s ease;
-    }
-    .legal-tab:hover {
-        color: var(--ink-strong);
-        background: var(--line-soft);
-    }
-    .legal-tab.active {
-        color: var(--pine-ink);
-        background: var(--pine);
-    }
-    .legal-close {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        flex-shrink: 0;
-        margin-left: auto;
-        border-radius: 999px;
-        border: 1px solid var(--line);
-        background: none;
-        color: var(--muted);
-        cursor: pointer;
-        transition:
-            background 0.2s ease,
-            color 0.2s ease;
-    }
-    .legal-close:hover {
-        background: var(--line-soft);
-        color: var(--ink-strong);
-    }
-    .legal-body {
-        overflow-y: auto;
-        padding: 28px 30px 36px;
-    }
-    .legal-body h2 {
-        font-family: var(--fd);
-        font-size: 26px;
-        font-weight: 500;
-        color: var(--ink-strong);
-    }
-    .legal-updated {
-        display: block;
-        margin-top: 4px;
-        margin-bottom: 22px;
-        font-size: 11px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--faint);
-    }
-    .legal-body section {
-        padding-top: 18px;
-        margin-top: 18px;
-        border-top: 1px solid var(--line-soft);
-    }
-    .legal-body section:first-of-type {
-        padding-top: 0;
-        margin-top: 0;
-        border-top: none;
-    }
-    .legal-body h3 {
-        font-size: 14.5px;
-        font-weight: 600;
-        color: var(--ink-strong);
-        margin-bottom: 8px;
-    }
-    .legal-body p {
-        font-size: 13.5px;
-        line-height: 1.7;
-        color: var(--muted);
-    }
-    .legal-body p + p {
-        margin-top: 8px;
-    }
+    /* Legal modal styles are shared — see resources/css/components/legal-modal.css */
 
     /* ── Summary ─────────────────────────────────────────────────── */
     .summary {
@@ -585,6 +467,22 @@
     }
     .promo-btn:hover {
         border-color: var(--ink);
+    }
+
+    .sm-error {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(186, 26, 26, 0.1);
+        border: 1px solid rgba(186, 26, 26, 0.28);
+        color: #ba1a1a;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    body.theme-dark & .sm-error {
+        background: rgba(255, 120, 120, 0.12);
+        border-color: rgba(255, 120, 120, 0.3);
+        color: #ff9b9b;
     }
 
     .sm-cta {
@@ -776,14 +674,5 @@
         .sm-body {
             padding: 18px;
         }
-    }
-}
-
-@keyframes legal-in {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
     }
 }
