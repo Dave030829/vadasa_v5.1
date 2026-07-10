@@ -48,7 +48,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           timeout: 300000
           server-dir: ./  # Mivel az FTP fiók egyből a mappába mutat, ide csak ennyi kell!
-          protocol: ftp
+          protocol: ftps
           port: 21
           # Kizárjuk a fejlesztői fájlokat és a node_modules-t — a vendor MARAD, az kell a futáshoz!
           exclude: |
@@ -62,4 +62,3 @@ jobs:
             *.md
             storage/logs/**
             ssh_command.txt
-            **/vendor/**
